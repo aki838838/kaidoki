@@ -1,0 +1,27 @@
+name: かいどきメモ 株価を取ってくる
+on:
+  schedule:
+    - cron: "5,35 0-5 * * 1-5"  # 平日 9:05〜14:35 の30分おき（日本時間）
+    - cron: "50 6 * * 1-5"       # 平日 15:50（引け後）
+  workflow_dispatch:          # 手動実行ボタン
+  push:
+    paths: ["kaidoki-codes.txt"]      # kaidoki-codes.txt を書き換えたらすぐ動く
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install yfinance pandas xlrd requests
+      - run: python kaidoki_fetch.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - run: |
+          git config user.name "kaidoki-bot"
+          git config user.email "kaidoki-bot@users.noreply.github.com"
+          git add kaidoki-data.json
+          git diff --cached --quiet || (git commit -m "株価更新" && git pull --rebase && git push)
