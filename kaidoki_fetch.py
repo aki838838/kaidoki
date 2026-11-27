@@ -259,12 +259,16 @@ def analyze(rows, price=None):
     slope = None
     if m25[-1] is not None and len(m25) > 6 and m25[-6] is not None:
         slope = round((m25[-1] / m25[-6] - 1) * 100, 2)
+    cc, mm, vv = [r1(C[i]) for i in idx], [r1(m25[i]) for i in idx], [round(x / vmax * 100) for x in vb]
+    # 最新日の行が空で前日までしか無い時（ストップ高の日など）は、今の株価を最後の点として足す
+    if price and abs(C[-1] - price) / price > 0.002:
+        cc.append(r1(price)); mm.append(mm[-1]); vv.append(0)
     return {
-        "c": [r1(C[i]) for i in idx], "m": [r1(m25[i]) for i in idx],
+        "c": cc, "m": mm,
         "hi52": r1(hi52), "lo52": r1(lo52), "ma25": r1(a25), "ma75": r1(a75), "ma200": r1(last(m200)),
         "dev25": round((p / a25 - 1) * 100, 1) if a25 else None, "slope25": slope,
         "rsi": rsi(C), "sup": sup, "res": resist,
-        "v": [round(x / vmax * 100) for x in vb],
+        "v": vv,
         "prof": {"lo": r1(lo52), "step": round(step, 3), "v": [round(x / pmax * 100) for x in vol]},
         "dates": [ymd(T[idx[0]]), ymd(T[idx[len(idx) // 2]]), ymd(T[idx[-1]])],
     }
