@@ -477,8 +477,9 @@ function editSheet(id){
   const ro=st.repoLines&&!ghOn()?"readonly":"";
   openSheet(`<h2>${isNew?"銘柄を追加":"編集"}</h2>
   ${isNew?(ghOn()?`<div class="hint" style="margin-top:0"><span class="gh">連携中</span> コードだけ入れて保存したらOK。数分で銘柄名・株価・ラインが入るで。</div>`:`<div class="hint" style="margin-top:0">設定で GitHub と連携すると、ここから足した銘柄も株価が自動で入るようになる。</div>`):""}
-  <div class="g2"><div><label>銘柄名</label><input id="e_name" value="${esc(st.name)}"></div>
-  <div><label>コード</label><input id="e_code" value="${esc(st.code)}"></div></div>
+  <div class="g2"><div><label>銘柄名</label><input id="e_name" value="${esc(st.name)}" ${isNew?'placeholder="空でもOK"':""}></div>
+  <div><label>コード</label><input id="e_code" value="${esc(st.code)}" ${isNew?`inputmode="text" autocomplete="off" placeholder="例）5401" onkeydown="if(event.key==='Enter'){saveStock('${st.id}',true)}"`:""}>
+  ${isNew?`<button class="btn p" style="margin-top:6px;padding:6px 0;font-size:13px;box-shadow:0 2px 0 var(--ink)" onclick="saveStock('${st.id}',true)">追加</button>`:""}</div></div>
   <label>業種</label><select id="e_sector" onchange="hint()">${S.sectors.map(s=>`<option ${s.n===st.sector?"selected":""}>${esc(s.n)}</option>`).join("")}</select>
   <div class="g3"><div><label>株価</label><input id="e_price" type="number" inputmode="decimal" value="${st.price}" oninput="hint()"></div>
   <div><label>EPS</label><input id="e_eps" type="number" inputmode="decimal" value="${st.eps}" oninput="hint()"></div>
@@ -495,9 +496,10 @@ function editSheet(id){
   <div class="row" style="margin-top:14px">
     ${isNew?"":`<button class="btn d" onclick="delStock('${st.id}')">削除</button>`}
     <button class="btn" onclick="closeSheet()">やめる</button>
-    <button class="btn p" onclick="saveStock('${st.id}',${isNew})">保存</button>
+    <button class="btn p" onclick="saveStock('${st.id}',${isNew})">${isNew?"追加":"保存"}</button>
   </div>`);
   hint();
+  if(isNew) setTimeout(()=>$("#e_code").focus(),80);
 }
 function hint(){
   const s=sec($("#e_sector").value),p=+$("#e_price").value,eps=+$("#e_eps").value,dv=+$("#e_div").value;
