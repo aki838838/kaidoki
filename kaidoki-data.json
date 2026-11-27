@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28 01:46",
+ "updated": "2026-11-28 01:58",
  "stocks": {
   "1959": {
    "price": 7607.0,
@@ -83,7 +83,20 @@
    "eps": 111.6,
    "epsType": "予想",
    "div": 24.0,
-   "lines": []
+   "lines": [
+    664.0,
+    630.0,
+    596.0
+   ],
+   "lineSet": [
+    664.0,
+    630.0,
+    596.0
+   ],
+   "lineEps": 111.6,
+   "lineEpsType": "予想",
+   "hit": 0,
+   "reviewSent": false
   }
  },
  "errors": []
