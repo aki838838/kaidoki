@@ -88,11 +88,17 @@ def fetch_quote(code, errors):
     try:
         import yfinance as yf
         t = yf.Ticker(f"{code}.T")
-        h = t.history(period="1mo")
+        live = chart_price(code)       # 最新の株価（Yahooのチャート）を最優先
+        if live:
+            out.update(live)
+        h = t.history(period="1mo") if not live else []
         h = h.dropna(subset=["Close"]) if len(h) else h   # 値が空の行（休場日など）を除く
         if len(h):
             out["price"] = num(h["Close"].iloc[-1])
-            out["date"] = h.index[-1].strftime("%Y-%m-%d")
+            idx = h.index[-1]
+            if getattr(idx, "tzinfo", None) is not None:
+                idx = idx.tz_convert("Asia/Tokyo")   # 日本時間の日付にそろえる
+            out["date"] = idx.strftime("%Y-%m-%d")
             out["asof"] = datetime.datetime.now(JST).strftime("%H:%M")
         try:
             info = t.info or {}
@@ -120,6 +126,11 @@ def chart_price(code):
                          timeout=30, headers={"User-Agent": "Mozilla/5.0"})
         r.raise_for_status()
         res = r.json()["chart"]["result"][0]
+        meta = res.get("meta", {})
+        if meta.get("regularMarketPrice") and meta.get("regularMarketTime"):
+            d = datetime.datetime.fromtimestamp(meta["regularMarketTime"], JST)
+            return {"price": round(meta["regularMarketPrice"], 2), "date": d.strftime("%Y-%m-%d"),
+                    "asof": d.strftime("%H:%M")}
         closes = res["indicators"]["quote"][0]["close"]
         for ts, c in zip(reversed(res["timestamp"]), reversed(closes)):
             if c:
