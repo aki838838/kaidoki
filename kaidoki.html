@@ -201,7 +201,7 @@ code{background:#EEF1F6;border-radius:8px;padding:3px 7px;font-size:13px;word-br
 <section class="today"><div class="clock" id="clock"></div><p class="summary" id="sum"></p></section>
 <main id="main"></main>
 <button class="fab" id="fab">＋</button>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" onclick="this.classList.remove('on')"></div>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -398,21 +398,22 @@ function importData(){
 S.gh=S.gh||{};
 (function(){const h=location.hostname,m=h.match(/^([^.]+)\.github\.io$/);if(m&&!S.gh.owner){S.gh.owner=m[1];S.gh.repo=location.pathname.split("/")[1]||"kaidoki";}})();
 const ghOn=()=>!!(S.gh.token&&S.gh.owner&&S.gh.repo);
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),3200);}
+function toast(t,stay){const e=$("#toast");e.innerHTML=esc(t)+(stay?'<div style="font-size:11px;opacity:.7;margin-top:4px">タップで閉じる</div>':"");e.classList.add("on");clearTimeout(e._t);
+  if(!stay) e._t=setTimeout(()=>e.classList.remove("on"),7000);}
 const b64e=t=>{const b=new TextEncoder().encode(t);let s="";b.forEach(x=>s+=String.fromCharCode(x));return btoa(s);};
 const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\n/g,"")),c=>c.charCodeAt(0)));
 async function ghCodes(change,msg){
   const url=`https://api.github.com/repos/${S.gh.owner}/${S.gh.repo}/contents/kaidoki-codes.txt`;
   const H={Authorization:"Bearer "+S.gh.token,Accept:"application/vnd.github+json"};
   const g=await fetch(url,{headers:H,cache:"no-store"});
-  if(g.status===401){S.ghBad=true;save();throw new Error("鍵が使えへん。設定の「鍵の作り方」を見てな");}
-  if(g.status===404) throw new Error("kaidoki-codes.txt が見つからへん（ユーザー名・リポジトリ名を確認）");
+  if(g.status===401){S.ghBad=true;save();throw new Error("鍵が使えへん（401）。設定の「鍵の作り方」を見て作り直してな");}
+  if(g.status===404) throw new Error("見つからへん（404）。鍵の対象が kaidoki になってるか、ユーザー名・リポジトリ名を確認してな");
   if(!g.ok) throw new Error("GitHubの読み込みに失敗（"+g.status+"）");
   const f=await g.json();
   const lines=b64d(f.content).replace(/\n$/,"").split("\n");
   const out=change(lines).join("\n")+"\n";
   const p=await fetch(url,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:msg,content:b64e(out),sha:f.sha})});
-  if(p.status===403) throw new Error("書き込みの権限がない（鍵の Contents を Read and write に）");
+  if(p.status===403||p.status===404) throw new Error("書き込みの権限がない（"+p.status+"）。鍵の Contents を Read and write にしてな");
   if(!p.ok) throw new Error("GitHubへの保存に失敗（"+p.status+"）");
 }
 const lineCode=l=>(l.split("#")[0].trim().split(/\s+/)[0]||"").toUpperCase();
@@ -421,13 +422,20 @@ const removeLine=code=>lines=>lines.filter(l=>lineCode(l)!==code);
 async function ghSync(fn,msg,okText){
   if(!ghOn()) return;
   toast("GitHubに保存中…");
-  try{await ghCodes(fn,msg);S.ghBad=false;save();toast(okText);}catch(e){toast("⚠ "+e.message);render();}
+  try{await ghCodes(fn,msg);S.ghBad=false;save();toast(okText);}catch(e){toast("⚠ "+e.message,true);render();}
 }
 async function ghTest(){
-  saveGh(); if(!ghOn()) return toast("3つとも入れてな");
-  const r=await fetch(`https://api.github.com/repos/${S.gh.owner}/${S.gh.repo}/contents/kaidoki-codes.txt`,{headers:{Authorization:"Bearer "+S.gh.token}});
-  S.ghBad=!r.ok&&r.status===401; save(); render();
-  toast(r.ok?"つながった！これでアプリから銘柄を足せるで":r.status===401?"⚠ 鍵が使えへん":"⚠ 見つからへん（"+r.status+"）");
+  saveGh(); if(!ghOn()) return toast("3つとも入れてな",true);
+  toast("確認中…");
+  try{
+    const H={Authorization:"Bearer "+S.gh.token,Accept:"application/vnd.github+json"};
+    const r=await fetch(`https://api.github.com/repos/${S.gh.owner}/${S.gh.repo}/contents/kaidoki-codes.txt`,{headers:H,cache:"no-store"});
+    S.ghBad=r.status===401; save(); render();
+    if(r.ok) toast("✅ つながった！これでアプリから銘柄を足せるで",true);
+    else if(r.status===401) toast("⚠ 鍵が使えへん（401）。貼り間違いか、鍵が無効になってる",true);
+    else if(r.status===404) toast("⚠ 見つからへん（404）。鍵の対象リポジトリに kaidoki が入ってるか確認してな",true);
+    else toast("⚠ うまくいかへん（"+r.status+"）",true);
+  }catch(e){toast("⚠ 通信できへん："+e.message,true);}
 }
 function saveGh(){S.gh.owner=$("#g_owner").value.trim();S.gh.repo=$("#g_repo").value.trim();const t=$("#g_token").value.trim();if(t)S.gh.token=t;save();}
 
