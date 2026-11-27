@@ -72,6 +72,18 @@
    "reviewSent": false,
    "name": "関電工",
    "sector": "建設業"
+  },
+  "5401": {
+   "name": "日本製鉄",
+   "sector": "鉄鋼",
+   "price": 685.0,
+   "date": "2026-11-27",
+   "asof": "15:30",
+   "epsFix": "分割補正 ÷5",
+   "eps": 111.6,
+   "epsType": "予想",
+   "div": 24.0,
+   "lines": []
   }
  },
  "errors": []
