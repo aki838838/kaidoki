@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28 01:28",
+ "updated": "2026-11-28 01:33",
  "stocks": {
   "1959": {
    "price": 7607.0,
@@ -72,30 +72,6 @@
    "reviewSent": false,
    "name": "関電工",
    "sector": "建設業"
-  },
-  "5401": {
-   "name": "日本製鉄",
-   "sector": "鉄鋼",
-   "price": 685.0,
-   "date": "2026-11-27",
-   "asof": "15:30",
-   "eps": 557.98,
-   "epsType": "予想",
-   "div": 24.0,
-   "lines": [
-    5022.0,
-    4464.0,
-    3906.0
-   ],
-   "lineSet": [
-    5022.0,
-    4464.0,
-    3906.0
-   ],
-   "lineEps": 557.98,
-   "lineEpsType": "予想",
-   "hit": 4,
-   "reviewSent": false
   }
  },
  "errors": []
