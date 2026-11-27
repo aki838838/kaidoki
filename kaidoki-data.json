@@ -1,10 +1,10 @@
 {
- "updated": "2026-11-28 00:21",
+ "updated": "2026-11-28 00:27",
  "stocks": {
   "1959": {
-   "price": null,
-   "date": "2026-11-27",
-   "asof": "00:21",
+   "price": 7255.0,
+   "date": "2026-11-26",
+   "asof": "00:27",
    "eps": 496.8,
    "epsType": "予想",
    "div": 240.0,
@@ -20,13 +20,13 @@
    ],
    "lineEps": 496.8,
    "lineEpsType": "予想",
-   "hit": 0,
+   "hit": 1,
    "reviewSent": false
   },
   "1944": {
-   "price": null,
-   "date": "2026-11-27",
-   "asof": "00:21",
+   "price": 5560.0,
+   "date": "2026-11-26",
+   "asof": "00:27",
    "eps": 198.76,
    "epsType": "予想",
    "div": 140.0,
@@ -46,9 +46,9 @@
    "reviewSent": false
   },
   "1942": {
-   "price": null,
-   "date": "2026-11-27",
-   "asof": "00:21",
+   "price": 4328.0,
+   "date": "2026-11-26",
+   "asof": "00:27",
    "eps": 169.56,
    "epsType": "予想",
    "div": 144.0,
@@ -69,6 +69,6 @@
   }
  },
  "errors": [
-  "JPX一覧: 404 Client Error: Not Found for url: https://www.jpx.co.jp/markets/statistics-equities/misc/tvdivq0000001vg2-att/data_j.xls"
+  "JPX一覧: `Import openpyxl` failed.  Use pip, conda, or your preferred package management tool to install the openpyxl package."
  ]
 }
