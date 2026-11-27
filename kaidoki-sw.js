@@ -1,5 +1,5 @@
 // かいどきメモ service worker：ネット優先、つながらへん時はキャッシュ
-const CACHE = "kaidoki-v12";
+const CACHE = "kaidoki-v13";
 const FILES = ["./kaidoki.html", "./kaidoki-manifest.json", "./kaidoki-icon-192.png", "./kaidoki-icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
@@ -13,7 +13,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request, { cache: "no-cache" }).then(r => {   // 毎回サーバーに最新か確認する
       const copy = r.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
       return r;
