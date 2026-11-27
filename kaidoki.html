@@ -129,6 +129,16 @@ main{padding:6px 16px}
 .ln span{font-family:var(--num);font-weight:600;font-size:19px;font-variant-numeric:tabular-nums}
 .ln i{display:block;font-style:normal;font-size:11px;color:var(--cobalt);min-height:17px;font-weight:800}
 .ln.hit{background:var(--c);color:#fff}.ln.hit small{color:#fff}
+.earn{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:16px;background:#EEF1F6;border:2px solid transparent}
+.earn .ic{font-size:22px;line-height:1}
+.earn .d{font-family:var(--num);font-weight:700;font-size:22px;line-height:1.1}
+.earn .s{font-size:12px;color:var(--sub);font-weight:700}
+.earn.soon{background:#FFF1D6;border-color:#FFA51F}.earn.soon .d{color:#B86E00}
+.earn.now{background:#FFE3E0;border-color:#E2366C}.earn.now .d{color:#C21D4E}
+.earn .r{margin-left:auto;text-align:right;font-size:12px;font-weight:800}
+.more{display:block;width:100%;margin-top:12px;border:none;background:#F3F5FA;border-radius:14px;padding:10px;font-size:13px;font-weight:800;color:var(--cobalt)}
+.slim .dist{white-space:nowrap}
+.sl-earn{white-space:nowrap;font-size:11px;font-weight:800;color:#B86E00;background:#FFF1D6;border-radius:8px;padding:1px 7px;margin-left:6px}
 .chart{margin:14px 0 2px;background:#F7F8FC;border-radius:16px;padding:8px 6px 4px}
 .chart svg{width:100%;height:auto;display:block}
 .chart .cap{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:var(--sub);padding:2px 6px 4px}
@@ -312,7 +322,7 @@ function listView(){
   if(far.length){
     h+=`<div class="far-h">まだ遠い銘柄</div>`;
     for(const {st,s} of far) h+=`<div class="slim" onclick="expanded['${st.id}']=1;render()">
-      <div style="min-width:0"><span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span></div>
+      <div style="min-width:0"><span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>${(()=>{const e=earnInfo(st);return e&&e.d>=0&&e.d<=14?`<div style="margin-top:3px"><span class="sl-earn" style="margin-left:0">📅 決算あと${e.d}日</span></div>`:"";})()}</div>
       <div style="margin-left:auto">${spark(st)}</div>
       <div class="dist" style="margin-left:0"><b>${yen(st.price)}</b>${s.t}</div></div>`;
   }
@@ -321,7 +331,7 @@ function listView(){
 /* ===== チャート ===== */
 function findings(st){
   const c=st.chart, p=+st.price, out=[]; const e=earnInfo(st);
-  if(e) out.push([e.d<=14?"warn":"",e.txt+(e.d<=14&&e.d>=0?"：決算をまたぐと大きく動くかも":"")]);
+
   if(!c||!p) return out;
   const f=v=>yen(Math.round(v));
   if(c.ma25&&c.ma75){
@@ -344,7 +354,7 @@ function chartView(st){
   const plotB=H-VH-14;                       // 価格エリアの下端（その下に出来高と日付）
   const vals=[...c.c,...c.m.filter(v=>v!=null)];
   let lo=Math.min(...vals), hi=Math.max(...vals); const pmin=lo, pmax=hi;
-  const extra=[...L,...(c.sup||[]).slice(0,2).map(x=>x.p),...(c.res?[c.res.lo,c.res.hi]:[])].filter(v=>v>lo*0.85&&v<hi*1.15);
+  const extra=[...L,...(c.sup||[]).map(x=>x.p),...(c.res?[c.res.lo,c.res.hi]:[])].filter(v=>v>lo*0.85&&v<hi*1.15);
   lo=Math.min(lo,...extra); hi=Math.max(hi,...extra); const pad=(hi-lo)*.06||1; lo-=pad; hi+=pad;
   const x=i=>P+(W-P-R)*i/(c.c.length-1), y=v=>TOP+(plotB-TOP)*(1-(v-lo)/(hi-lo));
   const path=a=>a.map((v,i)=>v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" ");
@@ -354,14 +364,14 @@ function chartView(st){
   const LC2=["#FFA51F","#FF6A4D","#E2366C"];
   let g="";
   if(c.res) g+=`<rect x="${P}" width="${W-P-R}" y="${y(c.res.hi).toFixed(1)}" height="${Math.max(2,y(c.res.lo)-y(c.res.hi)).toFixed(1)}" fill="#FF6A4D" opacity=".14"/>`;
-  (c.sup||[]).slice(0,2).forEach(sp=>g+=hl(sp.p,"#1FA67A","2 3",yen(Math.round(sp.p)),1+Math.min(sp.n,5)*0.45));   // 反発が多いほど太く
+  (c.sup||[]).forEach(sp=>g+=hl(sp.p,"#1FA67A","2 3",yen(Math.round(sp.p)),1+Math.min(sp.n,5)*0.45));   // 反発が多いほど太く
   [st.l1,st.l2,st.l3].forEach((v,i)=>{if(v) g+=hl(+v,LC2[i],"5 3",yen(v));});
   // 出来高
   if(c.v){const bw=(W-P-R)/c.v.length*0.7;
     g+=c.v.map((v,i)=>`<rect x="${(x(i)-bw/2).toFixed(1)}" y="${(plotB+4+VH*(1-v/100)).toFixed(1)}" width="${bw.toFixed(1)}" height="${(VH*v/100).toFixed(1)}" fill="#B7BED8" opacity=".8"/>`).join("");}
   // 目盛り
   const t=(xx,yy,txt,anchor="start",col="#8A93AD")=>`<text x="${xx}" y="${yy}" font-size="8.5" fill="${col}" text-anchor="${anchor}" font-family="Outfit,sans-serif">${txt}</text>`;
-  g+=t(P+1,TOP-3,"高 "+yen(Math.round(pmax)))+t(P+1,plotB-2,"安 "+yen(Math.round(pmin)));
+  g+=t(P+1,TOP-3,"1年の高値 "+yen(Math.round(c.hi52||pmax)))+t(P+1,plotB-2,"1年の安値 "+yen(Math.round(c.lo52||pmin)));
   if(c.dates) g+=t(P,H-2,c.dates[0])+t((W-R)/2,H-2,c.dates[1],"middle")+t(W-R,H-2,c.dates[2],"end");
   const lastY=y(c.c[c.c.length-1]);
   labs.sort((a,b)=>a.y-b.y); for(let i=1;i<labs.length;i++) if(labs[i].y<labs[i-1].y+10) labs[i].y=labs[i-1].y+10;
@@ -399,6 +409,14 @@ function earnInfo(st){
   if(d<-2) return null;
   return {d,txt:`決算 ${st.earn.slice(5).replace("-","/")}`+(d>0?`（あと${d}日）`:d===0?"（今日）":"（発表直後）")};
 }
+function earnBlock(st){
+  const e=earnInfo(st); if(!e) return "";
+  const cls=e.d<=7?"now":e.d<=14?"soon":"";
+  const msg=e.d<0?"発表された直後。中身を確認してな":e.d<=7?"決算を見てからでもええかも":e.d<=14?"決算が近い。大きく動くかも":"";
+  return `<div class="earn ${cls}"><span class="ic">📅</span><div><div class="s">次の決算</div><div class="d">${esc(st.earn.slice(5).replace("-","/"))}</div></div>
+    <div class="r">${e.d>0?`あと <span style="font-family:var(--num);font-size:20px">${e.d}</span> 日`:e.d===0?"今日":"直後"}${msg?`<div style="font-weight:700;color:var(--sub);margin-top:2px">${msg}</div>`:""}</div></div>`;
+}
+let chartOpen={};
 /* ④ 小さいチャート */
 function spark(st){
   const c=st.chart; if(!c||!c.c) return "";
@@ -430,10 +448,12 @@ function bigCard(st,s){
     </div>
     <div class="state ${s.c}">${s.t}</div>
     ${flags?`<div class="flags">${flags}</div>`:""}
+    ${earnBlock(st)}
     ${gauge(st)}
     <div class="lines">${lines}</div>
     ${(()=>{const a=lineEval(st);return a.length?`<ul class="finds" style="margin-top:8px">${a.map(([k,t])=>`<li class="${k}"><b></b><span>${esc(t)}</span></li>`).join("")}</ul>`:"";})()}
-    ${chartView(st)}${findList(st)}
+    ${st.chart?(chartOpen[st.id]?`${chartView(st)}${findList(st)}<button class="more" onclick="delete chartOpen['${st.id}'];render()">チャートを閉じる ▲</button>`
+      :`<button class="more" onclick="chartOpen['${st.id}']=1;render()">チャートと所見を見る ▼</button>`):""}
     ${mgLine?`<div class="mg">${mgLine}</div>`:""}
     ${linkRow(st.code)}
     <div class="row">
@@ -558,7 +578,7 @@ function checkSheet(id){
   openSheet(`<h2>${esc(st.name)} を買う前に</h2>
   ${fri?`<div class="warn">今日は金曜日やで（短期で入るならルール違反）</div>`:""}
   ${st.review?`<div class="warn">決算でEPSが変わってる。ラインが古いかもしれへん</div>`:""}
-  ${(()=>{const e=earnInfo(st);return e&&e.d>=0&&e.d<=7?`<div class="warn">${esc(e.txt)}。決算を見てからでもええんちゃう？</div>`:"";})()}
+  ${earnBlock(st)}
   ${st.chart?`<label>ラインの位置</label><div class="why" style="padding:4px 12px"><ul class="finds" style="margin:0">${lineEval(st).map(([k,t])=>`<li class="${k}"><b></b><span>${esc(t)}</span></li>`).join("")}</ul></div>`:""}
   ${st.chart?`<label>チャートの所見</label><div class="why" style="padding:4px 12px">${findList(st)}</div>`:""}
   <label>買う理由</label><div class="why">${esc(st.why)||"（未入力）"}</div>

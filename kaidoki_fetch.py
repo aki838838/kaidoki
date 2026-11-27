@@ -269,6 +269,29 @@ def analyze(rows, price=None):
         "dates": [ymd(T[idx[0]]), ymd(T[idx[len(idx) // 2]]), ymd(T[idx[-1]])],
     }
 
+def notes(d, line):
+    """通知に添えるひと言（ラインの位置・決算・トレンド）"""
+    out = []
+    ch = d.get("chart") or {}
+    sup = ch.get("sup") or []
+    if line:
+        b = next((s for s in sup if line * 0.97 <= s["p"] <= line), None)
+        a = next((s for s in sup if line < s["p"] <= line * 1.03), None)
+        if b: out.append(f"支え{b['p']:,.0f}円の少し上")
+        elif a: out.append(f"支え{a['p']:,.0f}円を割った後の位置")
+    if d.get("earn"):
+        try:
+            days = (datetime.date.fromisoformat(d["earn"]) - datetime.datetime.now(JST).date()).days
+            if 0 <= days <= 14:
+                out.append(f"⚠決算まであと{days}日")
+        except Exception:
+            pass
+    p, m25, m75 = d.get("price"), ch.get("ma25"), ch.get("ma75")
+    if p and m25 and m75:
+        if p < m25 < m75: out.append("下げトレンド中")
+        elif p > m25 > m75: out.append("上向き")
+    return ("／" + "・".join(out)) if out else ""
+
 def update(codes, old, master, quotes, errors, send=notify):
     stocks = {}
     for code, lines in codes.items():
@@ -298,7 +321,8 @@ def update(codes, old, master, quotes, errors, send=notify):
         lv = level(d.get("price"), lines)
         prev = d.get("hit", 0)
         if lv > prev:
-            send(f"{name} {d['price']:,.0f}円", f"{LEVEL_TEXT[lv]}（1回目 {lines[0]:,.0f}／2回目 {lines[1]:,.0f}／3回目 {lines[2]:,.0f}）", errors)
+            hit_line = lines[min(lv, 4) - 2] if lv >= 2 else lines[0]
+            send(f"{name} {d['price']:,.0f}円", f"{LEVEL_TEXT[lv]}（1回目 {lines[0]:,.0f}／2回目 {lines[1]:,.0f}／3回目 {lines[2]:,.0f}）" + notes(d, hit_line), errors)
         if lines:
             if lv == 0 and d.get("price") and d["price"] > lines[0] * 1.05:
                 d["hit"] = 0      # しっかり戻ったらリセット（また近づいたら通知）
