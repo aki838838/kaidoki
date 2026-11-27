@@ -486,7 +486,7 @@ function editSheet(id){
   <div class="hint" id="hint"></div>
   <label>買いライン ${st.repoLines?"（kaidoki-codes.txt で決めてる）":""}</label>
   <div class="g3"><input id="e_l1" type="number" inputmode="decimal" value="${st.l1}" ${ro}><input id="e_l2" type="number" inputmode="decimal" value="${st.l2}" ${ro}><input id="e_l3" type="number" inputmode="decimal" value="${st.l3}" ${ro}></div>
-  ${ro?"":`<button class="btn" style="margin-top:8px" onclick="autoLines()">業種PERから自動で入れる</button>`}
+  ${ro?"":`<button class="btn" style="margin-top:8px" onclick="fillAutoLines()">仮のラインを自動で入れる</button>`}
   <div class="hint" ${ghOn()?'style="display:none"':""}>通知が欲しい時は、この1行を kaidoki-codes.txt に貼ってな（同じコードの行は置き換え）<br><code id="cl">${esc(codesLine(st))}</code>
   <button class="btn" style="margin-top:6px" onclick="copyLine()">この1行をコピー</button></div>
   <label>利確ライン（任意）</label><input id="e_tp" type="number" inputmode="decimal" value="${st.tp||""}">
@@ -510,10 +510,13 @@ function hint(){
   const tmp={code:$("#e_code").value.trim().toUpperCase(),name:$("#e_name").value.trim(),l1:$("#e_l1").value,l2:$("#e_l2").value,l3:$("#e_l3").value};
   $("#cl").textContent=codesLine(tmp);
 }
-function autoLines(){
-  const s=sec($("#e_sector").value),eps=+$("#e_eps").value; if(!eps) return alert("EPSを入れてな");
-  $("#e_l1").value=Math.round(eps*(s.lo+2));$("#e_l2").value=Math.round(eps*(s.lo+1));$("#e_l3").value=Math.round(eps*s.lo);hint();
+function fillAutoLines(){
+  const tmp={sector:$("#e_sector").value,eps:+$("#e_eps").value,price:+$("#e_price").value};
+  if(!tmp.price&&!tmp.eps) return alert("株価かEPSを入れてな");
+  if(!tmp.price) tmp.price=Infinity;
+  autoLines(tmp); $("#e_l1").value=tmp.l1;$("#e_l2").value=tmp.l2;$("#e_l3").value=tmp.l3;hint();
 }
+
 function copyLine(){
   const t=$("#cl").textContent;
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("コピーした。GitHubの kaidoki-codes.txt に貼ってな")).catch(()=>prompt("長押しでコピーしてな",t));
@@ -572,7 +575,7 @@ async function loadAuto(){
       if(a.lines&&a.lines.length===3){[st.l1,st.l2,st.l3]=a.lines;st.repoLines=true;} else st.repoLines=false;
       const odd=!!(st.l1&&st.price&&(st.l1>st.price*1.5||st.l1<st.price*0.5));
       const mine=st.manualLines||(st.repoLines&&!st.linesPushed);   // 自分で決めたライン
-      if(!mine&&st.price&&(!st.l1||odd)){autoLines(st); if(ghOn()){st.linesPushed=true;pushQ.push(st);}}
+      if(st.price&&(!st.l1||(odd&&!mine))){autoLines(st); if(ghOn()){st.linesPushed=true;pushQ.push(st);}}
       st.oddLines=odd&&mine&&!st.manualLines;
       st.review=!!a.review;
     }
