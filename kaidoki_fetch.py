@@ -161,6 +161,98 @@ def chart_price(code):
         return None
     return None
 
+# ===== チャート分析 =====
+def fetch_daily(code):
+    """1年分の日足（Yahooのチャート）"""
+    r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{code}.T?range=1y&interval=1d",
+                     timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    res = r.json()["chart"]["result"][0]
+    q = res["indicators"]["quote"][0]
+    rows = []
+    for i, ts in enumerate(res["timestamp"]):
+        o, h, l, c, v = q["open"][i], q["high"][i], q["low"][i], q["close"][i], q["volume"][i]
+        if None in (h, l, c):
+            continue
+        rows.append({"t": ts, "h": h, "l": l, "c": c, "v": v or 0})
+    return rows
+
+def sma(vals, n):
+    out, s = [], 0.0
+    for i, v in enumerate(vals):
+        s += v
+        if i >= n:
+            s -= vals[i - n]
+        out.append(s / n if i >= n - 1 else None)
+    return out
+
+def rsi(closes, n=14):
+    if len(closes) <= n:
+        return None
+    gains = losses = 0.0
+    for i in range(1, n + 1):
+        d = closes[i] - closes[i - 1]
+        gains += max(d, 0); losses += max(-d, 0)
+    ag, al = gains / n, losses / n
+    for i in range(n + 1, len(closes)):
+        d = closes[i] - closes[i - 1]
+        ag = (ag * (n - 1) + max(d, 0)) / n
+        al = (al * (n - 1) + max(-d, 0)) / n
+    return 100.0 if al == 0 else round(100 - 100 / (1 + ag / al), 1)
+
+def analyze(rows, price=None):
+    """支持帯・上値の厚い帯・移動平均など。rows は古い→新しい順"""
+    if len(rows) < 30:
+        return None
+    C = [r["c"] for r in rows]; H = [r["h"] for r in rows]; L = [r["l"] for r in rows]; V = [r["v"] for r in rows]
+    p = price or C[-1]
+    m25, m75, m200 = sma(C, 25), sma(C, 75), sma(C, 200)
+    hi52, lo52 = max(H), min(L)
+    # 支持帯：前後5本で一番安い日（スイング安値）を集めて、近い値段どうしをまとめる
+    piv = [L[i] for i in range(5, len(L) - 5) if L[i] == min(L[i - 5:i + 6])]
+    groups = []
+    for v in sorted(piv):
+        if groups and v <= groups[-1]["avg"] * 1.025:
+            g = groups[-1]; g["vals"].append(v); g["avg"] = sum(g["vals"]) / len(g["vals"])
+        else:
+            groups.append({"vals": [v], "avg": v})
+    sup = sorted([{"p": round(g["avg"], 1), "n": len(g["vals"])} for g in groups if g["avg"] < p * 0.995],
+                 key=lambda x: -x["p"])[:3]
+    # 上値の厚い帯：価格帯ごとの出来高（1年分）。今の株価〜+20%で平均の1.5倍以上の帯
+    bins = 30
+    step = (hi52 - lo52) / bins or 1
+    vol = [0.0] * bins
+    for h, l, c, v in zip(H, L, C, V):
+        tp = (h + l + c) / 3
+        vol[min(bins - 1, int((tp - lo52) / step))] += v
+    avg = sum(vol) / bins or 1
+    heavy = [i for i in range(bins) if vol[i] >= avg * 1.5 and p < lo52 + (i + 1) * step and lo52 + i * step <= p * 1.2]
+    resist = None
+    if heavy:
+        bands, cur = [], [heavy[0]]
+        for i in heavy[1:]:
+            if i == cur[-1] + 1: cur.append(i)
+            else: bands.append(cur); cur = [i]
+        bands.append(cur)
+        best = max(bands, key=lambda b: sum(vol[i] for i in b))
+        resist = {"lo": round(max(p, lo52 + best[0] * step), 1), "hi": round(lo52 + (best[-1] + 1) * step, 1),
+                  "x": round(sum(vol[i] for i in best) / len(best) / avg, 1)}
+    # ミニチャート用（約60点に間引き）
+    k = max(1, len(C) // 60)
+    idx = list(range(len(C) - 1, -1, -k))[::-1]
+    r1 = lambda v: None if v is None else round(v, 1)
+    last = lambda a: next((x for x in reversed(a) if x is not None), None)
+    a25, a75 = last(m25), last(m75)
+    slope = None
+    if m25[-1] is not None and len(m25) > 6 and m25[-6] is not None:
+        slope = round((m25[-1] / m25[-6] - 1) * 100, 2)
+    return {
+        "c": [r1(C[i]) for i in idx], "m": [r1(m25[i]) for i in idx],
+        "hi52": r1(hi52), "lo52": r1(lo52), "ma25": r1(a25), "ma75": r1(a75), "ma200": r1(last(m200)),
+        "dev25": round((p / a25 - 1) * 100, 1) if a25 else None, "slope25": slope,
+        "rsi": rsi(C), "sup": sup, "res": resist,
+    }
+
 def update(codes, old, master, quotes, errors, send=notify):
     stocks = {}
     for code, lines in codes.items():
@@ -205,6 +297,13 @@ def main():
     old = load_old().get("stocks", {})
     master = jpx_master(errors)
     quotes = {c: fetch_quote(c, errors) for c in codes}
+    for c in codes:
+        try:
+            ch = analyze(fetch_daily(c), quotes[c].get("price"))
+            if ch:
+                quotes[c]["chart"] = ch
+        except Exception as e:
+            errors.append(f"{c}: チャート取得 {e}")
     stocks = update(codes, old, master, quotes, errors)
     out = {"updated": datetime.datetime.now(JST).strftime("%Y-%m-%d %H:%M"), "stocks": stocks, "errors": errors}
     with open("kaidoki-data.json", "w", encoding="utf-8") as f:

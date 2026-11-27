@@ -129,6 +129,14 @@ main{padding:6px 16px}
 .ln span{font-family:var(--num);font-weight:600;font-size:19px;font-variant-numeric:tabular-nums}
 .ln i{display:block;font-style:normal;font-size:11px;color:var(--cobalt);min-height:17px;font-weight:800}
 .ln.hit{background:var(--c);color:#fff}.ln.hit small{color:#fff}
+.chart{margin:14px 0 2px;background:#F7F8FC;border-radius:16px;padding:8px 6px 4px}
+.chart svg{width:100%;height:auto;display:block}
+.chart .cap{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:var(--sub);padding:2px 6px 4px}
+.chart .cap i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.finds{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+.finds li{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.finds li b{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--sub)}
+.finds li.bad b{background:var(--l2)}.finds li.good b{background:var(--leaf)}.finds li.warn b{background:var(--l1)}
 .mg{font-size:12.5px;color:var(--sub);margin-top:10px}
 
 .row{display:flex;gap:8px;margin-top:14px}
@@ -308,6 +316,51 @@ function listView(){
   }
   return h;
 }
+/* ===== チャート ===== */
+function findings(st){
+  const c=st.chart, p=+st.price, out=[]; if(!c||!p) return out;
+  const f=v=>yen(Math.round(v));
+  if(c.ma25&&c.ma75){
+    if(p<c.ma25&&c.ma25<c.ma75) out.push(["bad",`下げトレンド中（25日線 ${f(c.ma25)}・75日線 ${f(c.ma75)} の下）`]);
+    else if(p>c.ma25&&c.ma25>c.ma75) out.push(["good",`上向き（25日線・75日線の上）`]);
+    else out.push(["",`もみ合い（25日線 ${f(c.ma25)}／75日線 ${f(c.ma75)}）`]);
+  }
+  if(c.res) out.push(["bad",`上値が重い：${f(c.res.lo)}〜${f(c.res.hi)}円に厚い出来高（平均の${c.res.x}倍）`]);
+  if(c.sup&&c.sup[0]) out.push(["good",`下の支え：${f(c.sup[0].p)}円あたり（${c.sup[0].n}回反発）`+(c.sup[1]?`、その下は${f(c.sup[1].p)}円`:"")]);
+  else out.push(["warn","近くに目立つ支えなし（1年の安値 "+f(c.lo52)+"円）"]);
+  if(c.rsi!=null){ if(c.rsi<=30) out.push(["good",`売られすぎ（RSI ${c.rsi}）`]); else if(c.rsi>=70) out.push(["warn",`過熱ぎみ（RSI ${c.rsi}）`]); }
+  if(c.dev25!=null&&c.dev25<=-10) out.push(["warn",`25日線から ${c.dev25}% 下に離れてる（反発も下げ加速もありうる）`]);
+  if(c.lo52) out.push(["",`1年の安値 ${f(c.lo52)}円まであと ${((p/c.lo52-1)*100).toFixed(1)}%／高値 ${f(c.hi52)}円`]);
+  return out;
+}
+function findList(st){const a=findings(st);return a.length?`<ul class="finds">${a.map(([k,t])=>`<li class="${k}"><b></b><span>${esc(t)}</span></li>`).join("")}</ul>`:"";}
+function chartView(st){
+  const c=st.chart; if(!c||!c.c||c.c.length<5) return "";
+  const W=300,H=130,P=6,R=40, L=[+st.l1,+st.l2,+st.l3].filter(Boolean);
+  const vals=[...c.c,...c.m.filter(v=>v!=null)];
+  let lo=Math.min(...vals), hi=Math.max(...vals);
+  const extra=[...L,...(c.sup||[]).slice(0,2).map(x=>x.p),...(c.res?[c.res.lo,c.res.hi]:[])].filter(v=>v>lo*0.85&&v<hi*1.15);
+  lo=Math.min(lo,...extra); hi=Math.max(hi,...extra); const pad=(hi-lo)*.06||1; lo-=pad; hi+=pad;
+  const x=i=>P+(W-P-R)*i/(c.c.length-1), y=v=>P+(H-P*2)*(1-(v-lo)/(hi-lo));
+  const path=a=>a.map((v,i)=>v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" ");
+  const labs=[];
+  const hl=(v,col,dash,lab)=>{if(!(v>lo&&v<hi)) return ""; labs.push({y:y(v),col,lab});
+    return `<line x1="${P}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${col}" stroke-width="1.4" stroke-dasharray="${dash}"/>`;};
+  const LC2=["#FFA51F","#FF6A4D","#E2366C"];
+  let g="";
+  if(c.res) g+=`<rect x="${P}" width="${W-P-R}" y="${y(c.res.hi).toFixed(1)}" height="${Math.max(2,y(c.res.lo)-y(c.res.hi)).toFixed(1)}" fill="#FF6A4D" opacity=".14"/>`;
+  (c.sup||[]).slice(0,2).forEach(sp=>g+=hl(sp.p,"#1FA67A","2 3",yen(Math.round(sp.p))));
+  [st.l1,st.l2,st.l3].forEach((v,i)=>{if(v) g+=hl(+v,LC2[i],"5 3",yen(v));});
+  const lastY=y(c.c[c.c.length-1]);
+  labs.sort((a,b)=>a.y-b.y); for(let i=1;i<labs.length;i++) if(labs[i].y<labs[i-1].y+10) labs[i].y=labs[i-1].y+10;   // 文字が重ならんようにずらす
+  g+=labs.map(l=>`<text x="${W-R+3}" y="${(l.y+3.5).toFixed(1)}" font-size="9" fill="${l.col}" font-family="Outfit,sans-serif">${l.lab}</text>`).join("");
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1年のチャート">
+    ${g}<polyline points="${path(c.m)}" fill="none" stroke="#9AA3D9" stroke-width="1.3"/>
+    <polyline points="${path(c.c)}" fill="none" stroke="#1D2540" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="${x(c.c.length-1).toFixed(1)}" cy="${lastY.toFixed(1)}" r="4" fill="#FFC23D" stroke="#1D2540" stroke-width="1.5"/></svg>
+    <div class="cap"><span><i style="background:#1D2540"></i>株価（1年）</span><span><i style="background:#9AA3D9"></i>25日線</span><span><i style="background:#1FA67A"></i>支え</span>${c.res?`<span><i style="background:#FF6A4D;opacity:.35;height:8px"></i>上値の重い帯</span>`:""}</div></div>`;
+}
+
 function bigCard(st,s){
   const p=+st.price, m=mg(st), near=s.c==="y"||s.c==="r";
   const per=st.eps&&p?(p/st.eps).toFixed(1):"—", yld=st.div&&p?(st.div/p*100).toFixed(2):"—";
@@ -332,6 +385,7 @@ function bigCard(st,s){
     ${flags?`<div class="flags">${flags}</div>`:""}
     ${gauge(st)}
     <div class="lines">${lines}</div>
+    ${chartView(st)}${findList(st)}
     ${mgLine?`<div class="mg">${mgLine}</div>`:""}
     ${linkRow(st.code)}
     <div class="row">
@@ -456,6 +510,7 @@ function checkSheet(id){
   openSheet(`<h2>${esc(st.name)} を買う前に</h2>
   ${fri?`<div class="warn">今日は金曜日やで（短期で入るならルール違反）</div>`:""}
   ${st.review?`<div class="warn">決算でEPSが変わってる。ラインが古いかもしれへん</div>`:""}
+  ${st.chart?`<label>チャートの所見</label><div class="why" style="padding:4px 12px">${findList(st)}</div>`:""}
   <label>買う理由</label><div class="why">${esc(st.why)||"（未入力）"}</div>
   <label>この時は買わない</label><div class="why">${esc(st.ng)||"（未入力）"}</div>
   <label>信用買い残（数日〜1週間の流れ）</label>
@@ -474,6 +529,7 @@ function setTag(id,v){byId(id).mgTag={v,d:today()};save();render();checkSheet(id
 function editSheet(id){
   const isNew=!id;
   const st=isNew?{id:"s"+Date.now(),code:"",name:"",sector:"",price:"",pdate:"",eps:"",div:"",l1:"",l2:"",l3:"",tp:"",why:"",ng:"",done:[false,false,false]}:byId(id);
+  editing=st;
   const ro=st.repoLines&&!ghOn()?"readonly":"";
   openSheet(`<h2>${isNew?"銘柄を追加":"編集"}</h2>
   ${isNew?(ghOn()?`<div class="hint" style="margin-top:0"><span class="gh">連携中</span> コードだけ入れて保存したらOK。数分で銘柄名・株価・ラインが入るで。</div>`:`<div class="hint" style="margin-top:0">設定で GitHub と連携すると、ここから足した銘柄も株価が自動で入るようになる。</div>`):""}
@@ -512,8 +568,9 @@ function hint(){
   const tmp={code:$("#e_code").value.trim().toUpperCase(),name:$("#e_name").value.trim(),l1:$("#e_l1").value,l2:$("#e_l2").value,l3:$("#e_l3").value};
   $("#cl").textContent=codesLine(tmp);
 }
+let editing=null;
 function fillAutoLines(){
-  const tmp={sector:$("#e_sector").value,eps:+$("#e_eps").value,price:+$("#e_price").value};
+  const tmp={sector:$("#e_sector").value,eps:+$("#e_eps").value,price:+$("#e_price").value,chart:editing&&editing.chart};
   if(!tmp.price&&!tmp.eps) return alert("株価かEPSを入れてな");
   if(!tmp.price) tmp.price=Infinity;
   autoLines(tmp); $("#e_l1").value=tmp.l1;$("#e_l2").value=tmp.l2;$("#e_l3").value=tmp.l3;hint();
@@ -557,6 +614,13 @@ function autoLines(st){            // 仮のライン：業種PER。もう割安
   const s=sec(st.sector), p=+st.price;
   let L=st.eps?[st.eps*(s.lo+2),st.eps*(s.lo+1),st.eps*s.lo]:null;
   if(!L||L[0]>p) L=[p*.97,p*.92,p*.87];
+  // 支え（何回か反発した安値）があれば、その少し上にラインを置く
+  const sup=((st.chart&&st.chart.sup)||[]).map(x=>x.p).filter(v=>v<p*0.99&&v>p*0.7);
+  if(sup.length){
+    L[0]=sup[0]*1.01;
+    L[1]=sup[1]?sup[1]*1.01:L[0]*0.95;
+    L[2]=Math.min(L[1]*0.95,L[2]<L[1]?L[2]:L[1]*0.95);
+  }
   const r=v=>v>=1000?Math.round(v/10)*10:Math.round(v);
   [st.l1,st.l2,st.l3]=L.map(r);
 }
@@ -574,6 +638,7 @@ async function loadAuto(){
       if(a.eps&&(!st.eps||st.isNew||!st.manualLines)) st.eps=a.eps;
       if(a.epsBad&&!st.manualLines) st.eps="";
       if(a.div&&(!st.div||st.isNew)) st.div=a.div;
+      if(a.chart) st.chart=a.chart;
       if(a.lines&&a.lines.length===3){[st.l1,st.l2,st.l3]=a.lines;st.repoLines=true;} else st.repoLines=false;
       const odd=!!(st.l1&&st.price&&(st.l1>st.price*1.5||st.l1<st.price*0.5));
       const mine=st.manualLines||(st.repoLines&&!st.linesPushed);   // 自分で決めたライン
