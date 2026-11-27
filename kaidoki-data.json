@@ -1,10 +1,10 @@
 {
- "updated": "2026-11-28 00:27",
+ "updated": "2026-11-28 00:47",
  "stocks": {
   "1959": {
-   "price": 7255.0,
-   "date": "2026-11-26",
-   "asof": "00:27",
+   "price": 7607.0,
+   "date": "2026-11-27",
+   "asof": "15:30",
    "eps": 496.8,
    "epsType": "予想",
    "div": 240.0,
@@ -20,13 +20,15 @@
    ],
    "lineEps": 496.8,
    "lineEpsType": "予想",
-   "hit": 1,
-   "reviewSent": false
+   "hit": 0,
+   "reviewSent": false,
+   "name": "クラフティア",
+   "sector": "建設業"
   },
   "1944": {
-   "price": 5560.0,
-   "date": "2026-11-26",
-   "asof": "00:27",
+   "price": 5937.0,
+   "date": "2026-11-27",
+   "asof": "15:30",
    "eps": 198.76,
    "epsType": "予想",
    "div": 140.0,
@@ -43,12 +45,14 @@
    "lineEps": 198.76,
    "lineEpsType": "予想",
    "hit": 0,
-   "reviewSent": false
+   "reviewSent": false,
+   "name": "きんでん",
+   "sector": "建設業"
   },
   "1942": {
-   "price": 4328.0,
-   "date": "2026-11-26",
-   "asof": "00:27",
+   "price": 4777.0,
+   "date": "2026-11-27",
+   "asof": "15:30",
    "eps": 169.56,
    "epsType": "予想",
    "div": 144.0,
@@ -65,10 +69,10 @@
    "lineEps": 169.56,
    "lineEpsType": "予想",
    "hit": 0,
-   "reviewSent": false
+   "reviewSent": false,
+   "name": "関電工",
+   "sector": "建設業"
   }
  },
- "errors": [
-  "JPX一覧: `Import openpyxl` failed.  Use pip, conda, or your preferred package management tool to install the openpyxl package."
- ]
+ "errors": []
 }
