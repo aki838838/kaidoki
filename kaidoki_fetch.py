@@ -3,7 +3,7 @@ import io, json, os, re, datetime
 import requests
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
-JPX_LIST = "https://www.jpx.co.jp/markets/statistics-equities/misc/tvdivq0000001vg2-att/data_j.xls"
+JPX_PAGE = "https://www.jpx.co.jp/markets/statistics-equities/misc/01.html"  # 東証上場銘柄一覧のページ（ファイル名は毎月変わるので、ページからリンクを探す）
 LEVEL_TEXT = {1: "1回目ラインまであと3%以内", 2: "1回目ライン到達", 3: "2回目ライン到達", 4: "3回目ライン到達"}
 
 def read_codes(path="kaidoki-codes.txt"):
@@ -65,7 +65,14 @@ def notify(title, message, errors):
 def jpx_master(errors):
     try:
         import pandas as pd
-        r = requests.get(JPX_LIST, timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+        ua = {"User-Agent": "Mozilla/5.0"}
+        page = requests.get(JPX_PAGE, timeout=60, headers=ua)
+        page.raise_for_status()
+        m = re.search(r'href="([^"]+\.xlsx?)"', page.text)
+        if not m:
+            raise RuntimeError("一覧ファイルのリンクが見つからない")
+        url = requests.compat.urljoin(JPX_PAGE, m.group(1))
+        r = requests.get(url, timeout=60, headers=ua)
         r.raise_for_status()
         df = pd.read_excel(io.BytesIO(r.content), dtype=str)
         return {str(row.get("コード", "")).strip().upper():
@@ -81,7 +88,8 @@ def fetch_quote(code, errors):
     try:
         import yfinance as yf
         t = yf.Ticker(f"{code}.T")
-        h = t.history(period="10d")
+        h = t.history(period="1mo")
+        h = h.dropna(subset=["Close"]) if len(h) else h   # 値が空の行（休場日など）を除く
         if len(h):
             out["price"] = num(h["Close"].iloc[-1])
             out["date"] = h.index[-1].strftime("%Y-%m-%d")
@@ -98,7 +106,29 @@ def fetch_quote(code, errors):
             out["div"] = div
     except Exception as e:
         errors.append(f"{code}: {e}")
+    if not out.get("price"):
+        p = chart_price(code)          # 予備：Yahooのチャートから直接取る
+        if p:
+            out.update(p)
+        else:
+            errors.append(f"{code}: 株価が取れへんかった")
     return out
+
+def chart_price(code):
+    try:
+        r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{code}.T?range=1mo&interval=1d",
+                         timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        res = r.json()["chart"]["result"][0]
+        closes = res["indicators"]["quote"][0]["close"]
+        for ts, c in zip(reversed(res["timestamp"]), reversed(closes)):
+            if c:
+                d = datetime.datetime.fromtimestamp(ts, JST)
+                return {"price": round(c, 2), "date": d.strftime("%Y-%m-%d"),
+                        "asof": datetime.datetime.now(JST).strftime("%H:%M")}
+    except Exception:
+        return None
+    return None
 
 def update(codes, old, master, quotes, errors, send=notify):
     stocks = {}
