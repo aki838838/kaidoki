@@ -314,6 +314,7 @@ function bigCard(st,s){
   const flags=[
     st.isNew&&!st.why?`<span class="flag n">新しく追加。編集で買う理由を書いてな</span>`:"",
     st.review?`<span class="flag w">決算でEPSが変わった。ラインを見直して</span>`:"",
+    st.oddLines?`<span class="flag w">仮のラインが株価とかけ離れてる。編集で直してな</span>`:"",
     m&&m.fresh&&m.v==="up"?`<span class="flag w">信用買い残が増加中</span>`:""
   ].join("");
   const lines=[st.l1,st.l2,st.l3].map((v,i)=>
@@ -525,8 +526,8 @@ function saveStock(id,isNew){
   const oldP=st.price;
   const oldCode=st.code, oldLine=st.code?codesLine(st):"";
   Object.assign(st,{name:v("name").trim()||v("code").trim().toUpperCase(),code:v("code").trim().toUpperCase(),sector:v("sector"),price:n("price"),eps:n("eps"),div:n("div"),
-    l1:n("l1"),l2:n("l2"),l3:n("l3"),tp:n("tp"),why:v("why"),ng:v("ng"),isNew:false});
-  if(st.price!==oldP) st.pdate=today();
+    l1:n("l1"),l2:n("l2"),l3:n("l3"),tp:n("tp"),why:v("why"),ng:v("ng"),isNew:false,oddLines:false,manualLines:true});
+  if(st.price&&st.price!==oldP) st.pdate=today();
   S.hidden=S.hidden.filter(c=>c!==st.code);
   if(isNew){S.stocks.push(st); if(ghOn()) st.isNew=true;}
   save();closeSheet();render();
@@ -557,12 +558,14 @@ async function loadAuto(){
       if(!st){st={id:"a"+code,code,name:a.name||code,sector:a.sector||"その他",price:"",pdate:"",eps:"",div:"",l1:"",l2:"",l3:"",tp:"",why:"",ng:"",done:[false,false,false],isNew:true};S.stocks.push(st);}
       if(a.name&&(!st.name||st.name===code)) st.name=a.name;
       if(a.sector&&(st.isNew||!st.sector||st.sector==="その他")) st.sector=a.sector;
-      if(a.price&&(!st.pdate||a.date>=st.pdate)){st.price=a.price;st.pdate=a.date;st.asof=a.asof||"";}
+      if(a.price&&(!st.price||!st.pdate||a.date>=st.pdate)){st.price=a.price;st.pdate=a.date;st.asof=a.asof||"";}
       if(a.eps&&(!st.eps||st.isNew)) st.eps=a.eps;
       if(a.div&&(!st.div||st.isNew)) st.div=a.div;
       if(a.lines&&a.lines.length===3){[st.l1,st.l2,st.l3]=a.lines;st.repoLines=true;}
-      else{st.repoLines=false; if(!st.l1&&st.eps){const s=sec(st.sector);st.l1=Math.round(st.eps*(s.lo+2));st.l2=Math.round(st.eps*(s.lo+1));st.l3=Math.round(st.eps*s.lo);}
-        if(st.l1&&ghOn()&&!st.linesPushed){st.linesPushed=true;pushQ.push(st);}}
+      else{st.repoLines=false;
+        if(!st.l1&&st.eps&&st.price){const s=sec(st.sector);st.l1=Math.round(st.eps*(s.lo+2));st.l2=Math.round(st.eps*(s.lo+1));st.l3=Math.round(st.eps*s.lo);}
+        st.oddLines=!st.manualLines&&!!(st.l1&&st.price&&(st.l1>st.price*1.5||st.l1<st.price*0.5));
+        if(st.l1&&st.price&&!st.oddLines&&ghOn()&&!st.linesPushed){st.linesPushed=true;pushQ.push(st);}}
       st.review=!!a.review;
     }
     S.autoAt=d.updated; S.autoErr=d.errors||[]; save(); render();
