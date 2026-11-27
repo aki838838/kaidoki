@@ -127,6 +127,14 @@ def fetch_quote(code, errors):
             eps = None
         if eps:
             out["eps"], out["epsType"] = eps, etype
+        try:   # 次の決算発表日（取れない銘柄もある）
+            cal = t.calendar
+            ed = cal.get("Earnings Date") if isinstance(cal, dict) else None
+            if ed:
+                d0 = ed[0] if isinstance(ed, (list, tuple)) else ed
+                out["earn"] = str(d0)[:10]
+        except Exception:
+            pass
         div = num(info.get("dividendRate")) or num(info.get("trailingAnnualDividendRate"))
         if div:
             out["div"] = div
@@ -240,6 +248,11 @@ def analyze(rows, price=None):
     # ミニチャート用（約60点に間引き）
     k = max(1, len(C) // 60)
     idx = list(range(len(C) - 1, -1, -k))[::-1]
+    vb = [sum(V[max(0, i - k + 1):i + 1]) for i in idx]          # 出来高（間引いた区間の合計）
+    vmax = max(vb) or 1
+    pmax = max(vol) or 1
+    T = [r["t"] for r in rows]
+    ymd = lambda ts: datetime.datetime.fromtimestamp(ts, JST).strftime("%y/%-m")
     r1 = lambda v: None if v is None else round(v, 1)
     last = lambda a: next((x for x in reversed(a) if x is not None), None)
     a25, a75 = last(m25), last(m75)
@@ -251,6 +264,9 @@ def analyze(rows, price=None):
         "hi52": r1(hi52), "lo52": r1(lo52), "ma25": r1(a25), "ma75": r1(a75), "ma200": r1(last(m200)),
         "dev25": round((p / a25 - 1) * 100, 1) if a25 else None, "slope25": slope,
         "rsi": rsi(C), "sup": sup, "res": resist,
+        "v": [round(x / vmax * 100) for x in vb],
+        "prof": {"lo": r1(lo52), "step": round(step, 3), "v": [round(x / pmax * 100) for x in vol]},
+        "dates": [ymd(T[idx[0]]), ymd(T[idx[len(idx) // 2]]), ymd(T[idx[-1]])],
     }
 
 def update(codes, old, master, quotes, errors, send=notify):
