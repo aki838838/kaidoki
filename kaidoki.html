@@ -405,7 +405,7 @@ async function ghCodes(change,msg){
   const url=`https://api.github.com/repos/${S.gh.owner}/${S.gh.repo}/contents/kaidoki-codes.txt`;
   const H={Authorization:"Bearer "+S.gh.token,Accept:"application/vnd.github+json"};
   const g=await fetch(url,{headers:H,cache:"no-store"});
-  if(g.status===401) S.ghBad=true;save();throw new Error("鍵が使えへん。設定の「鍵の作り方」を見てな");
+  if(g.status===401){S.ghBad=true;save();throw new Error("鍵が使えへん。設定の「鍵の作り方」を見てな");}
   if(g.status===404) throw new Error("kaidoki-codes.txt が見つからへん（ユーザー名・リポジトリ名を確認）");
   if(!g.ok) throw new Error("GitHubの読み込みに失敗（"+g.status+"）");
   const f=await g.json();
