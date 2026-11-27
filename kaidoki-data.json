@@ -1,0 +1,74 @@
+{
+ "updated": "2026-11-28 00:21",
+ "stocks": {
+  "1959": {
+   "price": null,
+   "date": "2026-11-27",
+   "asof": "00:21",
+   "eps": 496.8,
+   "epsType": "予想",
+   "div": 240.0,
+   "lines": [
+    7200.0,
+    6850.0,
+    6600.0
+   ],
+   "lineSet": [
+    7200.0,
+    6850.0,
+    6600.0
+   ],
+   "lineEps": 496.8,
+   "lineEpsType": "予想",
+   "hit": 0,
+   "reviewSent": false
+  },
+  "1944": {
+   "price": null,
+   "date": "2026-11-27",
+   "asof": "00:21",
+   "eps": 198.76,
+   "epsType": "予想",
+   "div": 140.0,
+   "lines": [
+    5330.0,
+    5030.0,
+    4800.0
+   ],
+   "lineSet": [
+    5330.0,
+    5030.0,
+    4800.0
+   ],
+   "lineEps": 198.76,
+   "lineEpsType": "予想",
+   "hit": 0,
+   "reviewSent": false
+  },
+  "1942": {
+   "price": null,
+   "date": "2026-11-27",
+   "asof": "00:21",
+   "eps": 169.56,
+   "epsType": "予想",
+   "div": 144.0,
+   "lines": [
+    4200.0,
+    3900.0,
+    3600.0
+   ],
+   "lineSet": [
+    4200.0,
+    3900.0,
+    3600.0
+   ],
+   "lineEps": 169.56,
+   "lineEpsType": "予想",
+   "hit": 0,
+   "reviewSent": false
+  }
+ },
+ "errors": [
+  "JPX一覧: 404 Client Error: Not Found for url: https://www.jpx.co.jp/markets/statistics-equities/misc/tvdivq0000001vg2-att/data_j.xls"
+ ]
+}
