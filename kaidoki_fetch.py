@@ -105,8 +105,28 @@ def fetch_quote(code, errors):
         except Exception:
             info = {}
         f, tr = num(info.get("forwardEps")), num(info.get("trailingEps"))
-        if f or tr:
-            out["eps"], out["epsType"] = (f, "予想") if f else (tr, "実績")
+        eps, etype = (f, "予想") if f else (tr, "実績")
+        price = out.get("price")
+        # 株式分割の前のEPSが残ってることがあるので、PERがありえへん時は分割比率で割り戻す
+        if eps and price and price / eps < 4:
+            try:
+                import pandas as pd
+                sp = t.splits
+                if len(sp):
+                    cutoff = sp.index.max() - pd.Timedelta(days=1100)
+                    ratio = float(sp[sp.index >= cutoff].prod())
+                    if ratio > 1 and 4 <= price / (eps / ratio) <= 80:
+                        eps = round(eps / ratio, 2)
+                        out["epsFix"] = f"分割補正 ÷{ratio:g}"
+            except Exception:
+                pass
+        # それでも PER が極端なら、そのEPSは使わない
+        if eps and price and not (3 <= price / eps <= 150):
+            errors.append(f"{code}: EPSが怪しいので使わへん（PER {price/eps:.1f}倍）")
+            out["epsBad"] = True
+            eps = None
+        if eps:
+            out["eps"], out["epsType"] = eps, etype
         div = num(info.get("dividendRate")) or num(info.get("trailingAnnualDividendRate"))
         if div:
             out["div"] = div

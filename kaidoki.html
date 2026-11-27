@@ -548,6 +548,13 @@ function delStock(id){
 
 /* ===== 自動データ（kaidoki-data.json）を取り込む ===== */
 const pushQ=[];
+function autoLines(st){            // 仮のライン：業種PER。もう割安なら今の株価から −3/−8/−13%
+  const s=sec(st.sector), p=+st.price;
+  let L=st.eps?[st.eps*(s.lo+2),st.eps*(s.lo+1),st.eps*s.lo]:null;
+  if(!L||L[0]>p) L=[p*.97,p*.92,p*.87];
+  const r=v=>v>=1000?Math.round(v/10)*10:Math.round(v);
+  [st.l1,st.l2,st.l3]=L.map(r);
+}
 async function loadAuto(){
   try{
     const r=await fetch("kaidoki-data.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
@@ -559,13 +566,14 @@ async function loadAuto(){
       if(a.name&&(!st.name||st.name===code)) st.name=a.name;
       if(a.sector&&(st.isNew||!st.sector||st.sector==="その他")) st.sector=a.sector;
       if(a.price&&(!st.price||!st.pdate||a.date>=st.pdate)){st.price=a.price;st.pdate=a.date;st.asof=a.asof||"";}
-      if(a.eps&&(!st.eps||st.isNew)) st.eps=a.eps;
+      if(a.eps&&(!st.eps||st.isNew||!st.manualLines)) st.eps=a.eps;
+      if(a.epsBad&&!st.manualLines) st.eps="";
       if(a.div&&(!st.div||st.isNew)) st.div=a.div;
-      if(a.lines&&a.lines.length===3){[st.l1,st.l2,st.l3]=a.lines;st.repoLines=true;}
-      else{st.repoLines=false;
-        if(!st.l1&&st.eps&&st.price){const s=sec(st.sector);st.l1=Math.round(st.eps*(s.lo+2));st.l2=Math.round(st.eps*(s.lo+1));st.l3=Math.round(st.eps*s.lo);}
-        st.oddLines=!st.manualLines&&!!(st.l1&&st.price&&(st.l1>st.price*1.5||st.l1<st.price*0.5));
-        if(st.l1&&st.price&&!st.oddLines&&ghOn()&&!st.linesPushed){st.linesPushed=true;pushQ.push(st);}}
+      if(a.lines&&a.lines.length===3){[st.l1,st.l2,st.l3]=a.lines;st.repoLines=true;} else st.repoLines=false;
+      const odd=!!(st.l1&&st.price&&(st.l1>st.price*1.5||st.l1<st.price*0.5));
+      const mine=st.manualLines||(st.repoLines&&!st.linesPushed);   // 自分で決めたライン
+      if(!mine&&st.price&&(!st.l1||odd)){autoLines(st); if(ghOn()){st.linesPushed=true;pushQ.push(st);}}
+      st.oddLines=odd&&mine&&!st.manualLines;
       st.review=!!a.review;
     }
     S.autoAt=d.updated; S.autoErr=d.errors||[]; save(); render();
