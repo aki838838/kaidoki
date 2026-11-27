@@ -1,0 +1,154 @@
+# かいどきメモ：kaidoki-codes.txt の銘柄を取ってきて kaidoki-data.json に保存し、ラインに来たら通知する
+import io, json, os, re, datetime
+import requests
+
+JST = datetime.timezone(datetime.timedelta(hours=9))
+JPX_LIST = "https://www.jpx.co.jp/markets/statistics-equities/misc/tvdivq0000001vg2-att/data_j.xls"
+LEVEL_TEXT = {1: "1回目ラインまであと3%以内", 2: "1回目ライン到達", 3: "2回目ライン到達", 4: "3回目ライン到達"}
+
+def read_codes(path="kaidoki-codes.txt"):
+    out = {}
+    for line in open(path, encoding="utf-8"):
+        body = line.split("#")[0].split()
+        if not body:
+            continue
+        code = body[0].upper()
+        if not re.fullmatch(r"[0-9A-Z]{4}", code):
+            continue
+        nums = []
+        for x in body[1:4]:
+            try:
+                nums.append(float(x.replace(",", "")))
+            except ValueError:
+                break
+        out[code] = nums if len(nums) == 3 else []
+    return out
+
+def load_old():
+    try:
+        return json.load(open("kaidoki-data.json", encoding="utf-8"))
+    except Exception:
+        return {"stocks": {}}
+
+def num(v):
+    try:
+        v = float(v)
+        return round(v, 2) if v == v else None
+    except Exception:
+        return None
+
+def level(price, lines):
+    """0=圏外 1=1回目の3%以内 2..4=何回目まで到達"""
+    if not price or not lines:
+        return 0
+    l1, l2, l3 = lines
+    if price <= l3: return 4
+    if price <= l2: return 3
+    if price <= l1: return 2
+    if price <= l1 * 1.03: return 1
+    return 0
+
+def notify(title, message, errors):
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic:
+        return
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    click = f"https://{repo.split('/')[0]}.github.io/{repo.split('/')[1]}/kaidoki.html" if "/" in repo else None
+    body = {"topic": topic, "title": title, "message": message, "tags": ["hatched_chick"]}
+    if click:
+        body["click"] = click
+    try:
+        requests.post("https://ntfy.sh/", json=body, timeout=20).raise_for_status()
+    except Exception as e:
+        errors.append(f"通知: {e}")
+
+def jpx_master(errors):
+    try:
+        import pandas as pd
+        r = requests.get(JPX_LIST, timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        df = pd.read_excel(io.BytesIO(r.content), dtype=str)
+        return {str(row.get("コード", "")).strip().upper():
+                {"name": str(row.get("銘柄名", "")).strip(), "sector": str(row.get("33業種区分", "")).strip()}
+                for _, row in df.iterrows()}
+    except Exception as e:
+        errors.append(f"JPX一覧: {e}")
+        return {}
+
+def fetch_quote(code, errors):
+    """終値・EPS・配当（Yahoo）。取れなかった項目は入れない"""
+    out = {}
+    try:
+        import yfinance as yf
+        t = yf.Ticker(f"{code}.T")
+        h = t.history(period="10d")
+        if len(h):
+            out["price"] = num(h["Close"].iloc[-1])
+            out["date"] = h.index[-1].strftime("%Y-%m-%d")
+            out["asof"] = datetime.datetime.now(JST).strftime("%H:%M")
+        try:
+            info = t.info or {}
+        except Exception:
+            info = {}
+        f, tr = num(info.get("forwardEps")), num(info.get("trailingEps"))
+        if f or tr:
+            out["eps"], out["epsType"] = (f, "予想") if f else (tr, "実績")
+        div = num(info.get("dividendRate")) or num(info.get("trailingAnnualDividendRate"))
+        if div:
+            out["div"] = div
+    except Exception as e:
+        errors.append(f"{code}: {e}")
+    return out
+
+def update(codes, old, master, quotes, errors, send=notify):
+    stocks = {}
+    for code, lines in codes.items():
+        d = dict(old.get(code, {}))
+        d.pop("review", None)
+        if master.get(code, {}).get("name"):
+            d.update(master[code])
+        d.update(quotes.get(code, {}))
+        d["lines"] = lines
+        name = d.get("name", code)
+        # ラインが変わったら、その時のEPSを「基準EPS」として覚える
+        if lines and (d.get("lineSet") != lines or not d.get("lineEps")):
+            d["lineSet"], d["lineEps"], d["lineEpsType"] = lines, d.get("eps"), d.get("epsType")
+            d["hit"] = 0
+            d["reviewSent"] = False
+        if not lines:
+            for k in ("lineSet", "lineEps", "lineEpsType", "hit", "reviewSent"):
+                d.pop(k, None)
+        # 決算などでEPSが1割以上ズレたら見直し
+        if lines and d.get("lineEps") and d.get("eps") and d.get("epsType") == d.get("lineEpsType"):
+            if abs(d["eps"] / d["lineEps"] - 1) >= 0.10:
+                d["review"] = True
+                if not d.get("reviewSent"):
+                    send(f"{name}：ライン見直し", f"EPSが {d['lineEps']:g} → {d['eps']:g} に変わったで。ラインを見直してな", errors)
+                    d["reviewSent"] = True
+        # ラインに近づいた・到達したら、段階が上がった時だけ通知
+        lv = level(d.get("price"), lines)
+        prev = d.get("hit", 0)
+        if lv > prev:
+            send(f"{name} {d['price']:,.0f}円", f"{LEVEL_TEXT[lv]}（1回目 {lines[0]:,.0f}／2回目 {lines[1]:,.0f}／3回目 {lines[2]:,.0f}）", errors)
+        if lines:
+            if lv == 0 and d.get("price") and d["price"] > lines[0] * 1.05:
+                d["hit"] = 0      # しっかり戻ったらリセット（また近づいたら通知）
+            else:
+                d["hit"] = max(lv, prev)
+        stocks[code] = d
+    return stocks
+
+def main():
+    errors = []
+    codes = read_codes()
+    old = load_old().get("stocks", {})
+    master = jpx_master(errors)
+    quotes = {c: fetch_quote(c, errors) for c in codes}
+    stocks = update(codes, old, master, quotes, errors)
+    out = {"updated": datetime.datetime.now(JST).strftime("%Y-%m-%d %H:%M"), "stocks": stocks, "errors": errors}
+    with open("kaidoki-data.json", "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+
+if __name__ == "__main__":
+    main()

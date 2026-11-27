@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d7f0e6">
+<title>かいどきメモ</title>
+<link rel="manifest" href="kaidoki-manifest.json">
+<link rel="icon" href="kaidoki-icon-192.png">
+<link rel="apple-touch-icon" href="kaidoki-icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@400;500;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#D7F0E6;--paper:#FFFFFF;--ink:#1D2540;--sub:#66708A;--hair:#E3E8F0;
+  --cobalt:#3A5BFF;--sun:#FFC23D;--l1:#FFA51F;--l2:#FF6A4D;--l3:#E2366C;--leaf:#1FA67A;
+  --red:var(--l2);--green:var(--leaf);--yellow:var(--l1);--accent:var(--cobalt);
+  --num:"Outfit","M PLUS 2",sans-serif;
+  --jp:"M PLUS 2","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--ink);font-family:var(--jp);font-weight:500;font-size:15px;line-height:1.6;padding-bottom:34vh;min-height:100vh;
+  --bg1:#FFF4D9;--bg2:#D7F0E6;--dot:rgba(29,37,64,.07);--orb:#FFD36B;--orbY:18vh;--orbA:.55;--hd:rgba(255,226,204,.72);--on:#1D2540;--onsub:#66708A;
+  background:radial-gradient(circle at 1px 1px,var(--dot) 1.2px,transparent 1.4px) 0 0/18px 18px,linear-gradient(170deg,var(--bg1) 0%,var(--bg2) 55%) fixed;
+  background-color:var(--bg2);-webkit-font-smoothing:antialiased;transition:background .8s}
+body[data-tod="hiru"]{--bg1:#CFEAFF;--bg2:#D7F0E6;--orb:#FFF3C4;--orbY:4vh;--orbA:.75;--hd:rgba(170,215,255,.6)}
+body[data-tod="ban"]{--bg1:#151B33;--bg2:#2B3768;--dot:rgba(255,255,255,.07);--orb:#F4EBC8;--orbY:10vh;--orbA:.9;--hd:rgba(15,20,48,.72);--on:#F4F6FB;--onsub:#AEB6CF}
+/* ===== 背景の風景 ===== */
+body{--sky1:#FFD9C2;--sky2:#FFF1D6;--sky3:#E4F5EC;--h1:#BFE6CF;--h2:#93D3B2;--h3:#6CBF98;--roof:#F08A6C;--wall:#FFF8EC;--win:#F6E7C8;--cloud:#FFF7EE;--sunc:#FFC86B;--glow:rgba(255,190,110,.45)}
+body[data-tod="hiru"]{--sky1:#9FD4FF;--sky2:#CDEBFF;--sky3:#E6F6EE;--h1:#BDEBC9;--h2:#8FD7A9;--h3:#5FC08A;--roof:#4E7BE6;--wall:#FFFFFF;--win:#DDEBFF;--cloud:#FFFFFF;--sunc:#FFF2B8;--glow:rgba(255,244,190,.6)}
+body[data-tod="ban"]{--sky1:#0F1430;--sky2:#1E2756;--sky3:#2E3B73;--h1:#2A3A6B;--h2:#22305A;--h3:#1A2546;--roof:#3A4A80;--wall:#2C3A68;--win:#FFD27A;--cloud:#3A4677;--sunc:#F6EED2;--glow:rgba(246,238,210,.25)}
+body{background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 38%,var(--sky3) 75%) fixed !important;background-color:var(--sky3) !important}
+.scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.scene *{transition:fill .8s,background .8s,opacity .8s,top .8s,left .8s,transform .8s}
+.sun{position:absolute;width:150px;height:150px;border-radius:50%;background:var(--sunc);box-shadow:0 0 0 22px var(--glow),0 0 90px 40px var(--glow);left:62%;top:46vh}
+body[data-tod="hiru"] .sun{left:70%;top:9vh;width:120px;height:120px}
+body[data-tod="ban"] .sun{left:72%;top:13vh;width:96px;height:96px;
+  background:radial-gradient(circle at 34% 38%,rgba(0,0,0,.07) 0 11px,transparent 12px),radial-gradient(circle at 64% 64%,rgba(0,0,0,.06) 0 7px,transparent 8px),radial-gradient(circle at 58% 28%,rgba(0,0,0,.05) 0 5px,transparent 6px),var(--sunc)}
+.cloud{position:absolute;fill:var(--cloud);opacity:.9}
+.c1{width:170px;top:16vh;left:-30px;animation:drift 70s linear infinite}
+.c2{width:120px;top:30vh;left:55%;animation:drift 95s linear infinite reverse;opacity:.75}
+.c3{width:90px;top:6vh;left:30%;animation:drift 120s linear infinite;opacity:.6}
+body[data-tod="ban"] .cloud{opacity:.35}
+@keyframes drift{from{transform:translateX(-40px)}to{transform:translateX(60px)}}
+.birds{position:absolute;top:40vh;left:44%;width:70px;stroke:#5A4A5E;fill:none;stroke-width:2;stroke-linecap:round;opacity:.55}
+body[data-tod="hiru"] .birds{opacity:.3;top:22vh;left:8%}
+body[data-tod="ban"] .birds{opacity:0}
+.stars{position:absolute;inset:0 0 40% 0;opacity:0}
+body[data-tod="ban"] .stars{opacity:1}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+.mist{position:absolute;left:-10%;right:-10%;bottom:30vh;height:60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);filter:blur(10px);opacity:.8}
+body[data-tod="hiru"] .mist{opacity:.25}body[data-tod="ban"] .mist{opacity:.08}
+.land{position:absolute;left:0;right:0;bottom:0;width:100%;height:36vh}
+.land .h1{fill:var(--h1)}.land .h2{fill:var(--h2)}.land .h3{fill:var(--h3)}
+.land .roof{fill:var(--roof)}.land .wall{fill:var(--wall)}.land .win{fill:var(--win)}
+body[data-tod="ban"] .land .win{filter:drop-shadow(0 0 3px #FFC45A)}
+.land .tree{fill:var(--h3);filter:brightness(.88)}
+.land .chick{animation:hop 4s ease-in-out infinite;transform-box:fill-box}
+@keyframes hop{0%,80%,100%{transform:translate(196px,160px)}88%{transform:translate(196px,154px)}}
+body[data-tod="ban"] .land .chick{animation:none;opacity:.75}
+body[data-tod="ban"] .slim{background:rgba(255,255,255,.92)}
+@media (prefers-reduced-motion:reduce){.cloud,.stars i,.land .chick{animation:none}}
+body[data-tod="ban"] .clock{border-color:rgba(255,255,255,.28);box-shadow:0 3px 0 rgba(0,0,0,.35);background:rgba(21,27,51,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+body[data-tod="ban"] .tabs{background:rgba(255,255,255,.12)}body[data-tod="ban"] .tabs button{color:#C9D0E4}body[data-tod="ban"] .tabs button.on{background:#fff;color:var(--ink)}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+
+.today{padding:4px 16px 0}
+header{position:sticky;top:0;z-index:5;background:var(--hd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:calc(env(safe-area-inset-top) + 12px) 18px 10px}
+.hd{display:flex;align-items:center;gap:10px}
+.hd img{width:36px;height:36px;border-radius:12px;transform:rotate(-6deg);box-shadow:0 3px 0 rgba(29,37,64,.15)}
+h1{font-family:var(--jp);font-size:20px;font-weight:800;margin:0;letter-spacing:.04em;color:var(--on)}
+.tabs{margin-left:auto;display:flex;background:rgba(255,255,255,.6);border-radius:999px;padding:3px}
+.tabs button{border:none;background:none;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.tabs button.on{background:var(--ink);color:#fff}
+.summary{margin:10px 0 0;font-size:13px;color:var(--onsub)}
+.alert{display:block;margin-top:8px;background:#FFE6DF;color:#B23A1E;border:2px solid #B23A1E;border-radius:12px;padding:6px 10px;font-weight:800;font-size:12.5px}
+.summary b{font-family:var(--jp);font-weight:800;font-size:15px;color:var(--on);background:linear-gradient(transparent 60%,var(--sun) 60%);padding:0 2px}
+
+.clock{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 14px;border-radius:18px;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);background:var(--tbg);color:var(--tfg);transition:background .6s}
+.clock .tm{font-family:var(--num);font-weight:600;font-size:26px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.clock .tm small{font-size:13px;opacity:.7;margin-left:2px}
+.clock .mk{font-size:12px;opacity:.85;margin-top:3px;font-weight:700}
+.tod{margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.35);border-radius:999px;padding:3px}
+.tod span{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;opacity:.55}
+.tod span.on{opacity:1;background:var(--paper);color:var(--ink);box-shadow:0 1px 0 rgba(29,37,64,.2)}
+.tod svg{width:14px;height:14px}
+.links{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;background:#F3F5FA;border-radius:16px;padding:4px}
+.links a{display:flex;flex-direction:column;align-items:center;padding:7px 2px 6px;border-radius:12px;text-decoration:none;color:var(--ink)}
+.links a+a{box-shadow:-1px 0 0 #E1E5EF}
+.links a:active{background:#fff}
+.links b{font-size:13px;font-weight:800;line-height:1.2}
+.links small{font-family:var(--num);font-size:10.5px;color:var(--sub);font-weight:500;margin-top:1px}
+main{padding:6px 16px}
+.rules{margin:4px 0 16px;font-size:13px}
+.rules summary{list-style:none;cursor:pointer;color:var(--on);font-weight:700;opacity:.85}
+.rules summary::-webkit-details-marker{display:none}
+.rules div{white-space:pre-wrap;background:var(--paper);border-radius:16px;padding:12px 14px;margin-top:8px;box-shadow:0 3px 0 rgba(29,37,64,.08)}
+
+.card{background:var(--paper);border-radius:26px;padding:18px 18px 16px;margin-bottom:16px;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.nm{font-weight:800;font-size:18px}
+.cd{color:var(--sub);font-size:12px;margin-left:6px;font-weight:700}
+.meta{color:var(--sub);font-size:12px;margin-top:2px}
+.px{font-family:var(--num);font-weight:600;font-size:32px;letter-spacing:-.01em;line-height:1.1;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
+.px span{font-family:var(--jp);font-size:12px;font-weight:700;margin-left:2px;color:var(--sub)}
+.pd{text-align:right;font-size:11px;color:var(--sub);margin-top:3px}
+.state{display:inline-block;margin-top:12px;font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px;background:#EEF1F6;color:var(--sub)}
+.state.y{background:#FFF1D6;color:#B86E00}.state.r{background:var(--l2);color:#fff}.state.tp{background:var(--leaf);color:#fff}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.flag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;background:#EEF1F6}
+.flag.w{background:var(--ink);color:#fff}
+.flag.n{background:#E3E9FF;color:var(--cobalt)}
+
+/* 物差し */
+.gauge{position:relative;height:70px;margin:16px 6px 4px}
+.track{position:absolute;left:0;right:0;top:40px;height:10px;border-radius:5px;background:linear-gradient(90deg,#E8EDF3 var(--a),#FFE3D9 var(--a),#FFD0DA 100%)}
+.tick{position:absolute;top:34px;width:6px;height:22px;margin-left:-3px;border-radius:3px;border:2px solid #fff;box-sizing:content-box;margin-top:-2px}
+.tick.t1{background:var(--l1)}.tick.t2{background:var(--l2)}.tick.t3{background:var(--l3)}
+.pin{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;transition:left .7s cubic-bezier(.3,1.4,.5,1)}
+.pin i{font-family:var(--num);font-style:normal;font-size:11.5px;color:#fff;background:var(--ink);border-radius:8px;padding:1px 8px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pin b{width:30px;height:30px;margin-top:2px;border-radius:50%;background:url(kaidoki-icon-192.png) center/150% no-repeat;border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
+.pin.l{transform:translateX(-15px);align-items:flex-start}.pin.r{transform:translateX(calc(-100% + 15px));align-items:flex-end}
+
+.lines{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ln{padding:8px 4px 4px;text-align:center;cursor:pointer;border-radius:16px;background:color-mix(in srgb,var(--c) 12%,#fff)}
+.ln small{display:block;font-size:11px;font-weight:700;color:var(--c)}
+.ln span{font-family:var(--num);font-weight:600;font-size:19px;font-variant-numeric:tabular-nums}
+.ln i{display:block;font-style:normal;font-size:11px;color:var(--cobalt);min-height:17px;font-weight:800}
+.ln.hit{background:var(--c);color:#fff}.ln.hit small{color:#fff}
+.mg{font-size:12.5px;color:var(--sub);margin-top:10px}
+
+.row{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;border:2px solid var(--ink);border-radius:16px;padding:10px 0;font-size:14px;font-weight:800;background:#fff;color:var(--ink);text-align:center;text-decoration:none;display:block;width:100%;box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn.p{background:var(--cobalt);color:#fff}
+.btn.d{background:#FFE3E8;color:var(--l3)}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+
+.far-h{font-size:13px;font-weight:800;color:var(--onsub);margin:24px 4px 8px}
+.slim{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.75);border-radius:18px;padding:11px 16px;margin-bottom:8px;cursor:pointer;border:2px dashed rgba(29,37,64,.25)}
+.slim .nm{font-size:15px}
+.slim .dist{margin-left:auto;text-align:right;font-size:12px;color:var(--sub)}
+.slim .dist b{display:block;font-family:var(--num);font-weight:600;font-size:18px;color:var(--ink)}
+
+.fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:58px;height:58px;border-radius:20px;background:var(--sun);color:var(--ink);font-size:30px;font-weight:800;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.fab:active{transform:translateY(4px);box-shadow:none}
+
+.ov{position:fixed;inset:0;background:rgba(29,37,64,.4);display:none;z-index:10;align-items:flex-end}
+.ov.on{display:flex}
+.sheet{background:#F4FBF8;width:100%;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;border-top:2px solid var(--ink);padding:10px 20px calc(env(safe-area-inset-bottom) + 24px);animation:up .32s cubic-bezier(.3,1.3,.5,1)}
+.sheet::before{content:"";display:block;width:42px;height:5px;border-radius:3px;background:var(--ink);opacity:.25;margin:0 auto 14px}
+@keyframes up{from{transform:translateY(60px)}to{transform:none}}
+.sheet h2{font-family:var(--jp);font-weight:800;font-size:19px;margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:700;color:var(--sub);margin:14px 0 5px}
+input,select,textarea{width:100%;border:2px solid var(--hair);border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit;font-weight:500}
+input:focus,select:focus,textarea:focus{border-color:var(--cobalt);outline:none}
+input[readonly]{background:#EEF1F6;color:var(--sub)}
+textarea{min-height:68px;line-height:1.6}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hint{font-size:12.5px;color:var(--sub);background:#fff;border-radius:14px;padding:10px 12px;margin-top:8px;line-height:1.7}
+.warn{background:#FFE6DF;color:#B23A1E;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;margin-top:8px}
+.why{background:#fff;border-radius:14px;padding:10px 12px;font-size:14px;white-space:pre-wrap;line-height:1.7}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;font-size:13.5px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--hair);text-align:left}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+details.sec{margin-top:20px}details.sec summary{font-size:13px;color:var(--cobalt);padding:6px 0;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:14px;z-index:20;transition:all .25s;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.gh{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#DFF5EA;color:#1C7A55}
+.panel{background:#fff;border-radius:22px;padding:16px;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);margin-bottom:20px}
+.panel details.sec summary{color:var(--cobalt)}
+.empty{text-align:center;color:var(--onsub);padding:48px 0;font-weight:700}
+code{background:#EEF1F6;border-radius:8px;padding:3px 7px;font-size:13px;word-break:break-all}
+@media (prefers-reduced-motion:reduce){.pin{transition:none}.sheet{animation:none}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="stars" id="stars"></div>
+  <div class="sun"></div>
+  <svg class="cloud c1" viewBox="0 0 120 50"><path d="M20 44h80a16 16 0 0 0 0-32 22 22 0 0 0-41-6A18 18 0 0 0 26 18a13 13 0 0 0-6 26z"/></svg>
+  <svg class="cloud c2" viewBox="0 0 120 50"><path d="M20 44h80a16 16 0 0 0 0-32 22 22 0 0 0-41-6A18 18 0 0 0 26 18a13 13 0 0 0-6 26z"/></svg>
+  <svg class="cloud c3" viewBox="0 0 120 50"><path d="M20 44h80a16 16 0 0 0 0-32 22 22 0 0 0-41-6A18 18 0 0 0 26 18a13 13 0 0 0-6 26z"/></svg>
+  <svg class="birds" viewBox="0 0 70 30"><path d="M4 14q6-7 12 0q6-7 12 0"/><path d="M36 6q4-5 8 0q4-5 8 0"/><path d="M46 22q3-4 6 0q3-4 6 0"/></svg>
+  <div class="mist"></div>
+  <svg class="land" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice">
+    <path class="h1" d="M0 120 Q60 80 130 105 T260 92 T400 100 V220 H0Z"/>
+    <g transform="translate(250 78)"><rect class="wall" x="0" y="14" width="26" height="20" rx="2"/><path class="roof" d="M-3 15 L13 2 L29 15Z"/><rect class="win" x="5" y="19" width="6" height="6" rx="1"/><rect class="win" x="15" y="19" width="6" height="6" rx="1"/></g>
+    <g transform="translate(286 84)"><rect class="wall" x="0" y="10" width="18" height="16" rx="2"/><path class="roof" d="M-2 11 L9 1 L20 11Z"/><rect class="win" x="6" y="15" width="6" height="6" rx="1"/></g>
+    <path class="h2" d="M0 150 Q80 112 170 140 T330 128 T400 136 V220 H0Z"/>
+    <g transform="translate(70 118)"><rect class="wall" x="0" y="16" width="34" height="24" rx="3"/><path class="roof" d="M-4 17 L17 1 L38 17Z"/><rect class="win" x="6" y="22" width="8" height="8" rx="1.5"/><rect class="win" x="20" y="22" width="8" height="8" rx="1.5"/></g>
+    <circle class="tree" cx="128" cy="134" r="11"/><circle class="tree" cx="142" cy="138" r="8"/><circle class="tree" cx="352" cy="124" r="10"/>
+    <path class="h3" d="M0 185 Q100 158 210 178 T400 170 V220 H0Z"/>
+    <g class="chick" transform="translate(196 160)"><ellipse cx="9" cy="13" rx="9" ry="8.5" fill="#FFD666"/><circle cx="9" cy="4.5" r="2.2" fill="#FFD666"/><circle cx="12.5" cy="11" r="1.2" fill="#3A2E28"/><path d="M17.5 12.5 L21 13.5 L17.5 14.5Z" fill="#F08A3C"/><circle cx="14" cy="15" r="1.6" fill="#FF9E94" opacity=".7"/><path d="M6 21v2.5M11 21v2.5" stroke="#F08A3C" stroke-width="1.6" stroke-linecap="round"/></g>
+  </svg>
+</div>
+<header>
+  <div class="hd"><img src="kaidoki-icon-192.png" alt=""><h1>かいどきメモ</h1>
+  <div class="tabs"><button data-t="list" class="on">ウォッチ</button><button data-t="set">設定</button></div></div>
+</header>
+<section class="today"><div class="clock" id="clock"></div><p class="summary" id="sum"></p></section>
+<main id="main"></main>
+<button class="fab" id="fab">＋</button>
+<div class="toast" id="toast"></div>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ===== 初期値 ===== */
+const DEFAULT_SECTORS=[["水産・農林業",10,15],["鉱業",8,13],["建設業",11,15],["食料品",15,22],["繊維製品",12,18],["パルプ・紙",10,15],["化学",12,17],["医薬品",18,28],["石油・石炭製品",6,10],["ゴム製品",10,14],["ガラス・土石製品",11,16],["鉄鋼",7,11],["非鉄金属",12,20],["金属製品",11,16],["機械",13,18],["電気機器",15,22],["輸送用機器",8,12],["精密機器",18,28],["その他製品",14,22],["電気・ガス業",7,12],["陸運業",13,18],["海運業",5,9],["空運業",10,16],["倉庫・運輸関連業",11,16],["情報・通信業",15,25],["卸売業",9,13],["小売業",18,28],["銀行業",9,13],["証券、商品先物取引業",10,15],["保険業",10,15],["その他金融業",9,14],["不動産業",10,15],["サービス業",18,30],["その他",12,18]].map(([n,lo,hi])=>({n,lo,hi}));
+const DEFAULT_RULES="・金曜は短期で入らない\n・分割で入る（1回目→2回目→3回目）\n・下がった理由を確認してから買う\n・利確こそ正義";
+const SEED=[
+ {code:"1959",name:"クラフティア",sector:"建設業",price:7703,pdate:"2026-11-12",eps:600,div:240,l1:7200,l2:6850,l3:6600,
+  why:"受注残で評価される電気工事株\n10月に上方修正＋増配（年240円）\n九州地盤で追いやすい",ng:"下方修正／受注の減少／データセンター計画の延期"},
+ {code:"1944",name:"きんでん",sector:"建設業",price:5560,pdate:"2026-11-26",eps:419,div:240,l1:5330,l2:5030,l3:4800,
+  why:"配当利回りが高め（予想240円）\n電気工事の業界トップ",ng:"下方修正／有利子負債がさらに膨らむ／減配"},
+ {code:"1942",name:"関電工",sector:"建設業",price:4499,pdate:"2026-11-18",eps:326,div:130,l1:4200,l2:3900,l3:3600,
+  why:"データセンターが集まる千葉に近い\n※AI連動が強め＝サテライト枠",ng:"下方修正／受注の減少／3,600円割れは悪材料を確認してから"}
+];
+
+/* ===== 保存 ===== */
+const KEY="kaidoki-v1";
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+if(!S) S={stocks:SEED,rules:DEFAULT_RULES};
+S.sectors=S.sectors&&S.sectors.length>20?S.sectors:DEFAULT_SECTORS;
+S.hidden=S.hidden||[];
+S.stocks.forEach((st,i)=>{st.id=st.id||"s"+i+Date.now();st.done=st.done||[false,false,false];st.code=String(st.code||"").toUpperCase();});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+save();
+
+/* ===== 便利関数 ===== */
+const $=s=>document.querySelector(s);
+const yen=n=>n||n===0?Number(n).toLocaleString("ja-JP"):"—";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+const ago=d=>{if(!d)return"";const n=Math.floor((new Date(today())-new Date(d))/86400000);return n<=0?"今日":n+"日前";};
+const sec=n=>S.sectors.find(x=>x.n===n)||S.sectors.find(x=>x.n==="その他");
+const byId=id=>S.stocks.find(x=>x.id===id);
+const yahoo=c=>`https://finance.yahoo.co.jp/quote/${encodeURIComponent(c)}.T`;
+const kabutan=c=>`https://kabutan.jp/stock/kabuka?code=${encodeURIComponent(c)}&ashi=shin`;
+const LINKS=c=>{const e=encodeURIComponent(c);return [
+  ["株価","Yahoo",`https://finance.yahoo.co.jp/quote/${e}.T`],
+  ["信用残","株探",kabutan(c)],
+  ["業績","IR BANK",`https://irbank.net/${e}`],
+  ["評判","みんかぶ",`https://minkabu.jp/stock/${e}`]];};
+const linkRow=c=>`<div class="links">${LINKS(c).map(([w,n,u])=>`<a href="${u}" target="_blank" rel="noopener"><b>${w}</b><small>${n}</small></a>`).join("")}</div>`;
+const TAGS={up:["増えてる","var(--red)"],flat:["横ばい","var(--sub)"],down:["減ってる","var(--green)"]};
+const codesLine=st=>`${st.code} ${st.l1||""} ${st.l2||""} ${st.l3||""} # ${st.name}`.replace(/\s+#/," #");
+let tab="list";
+
+function status(st){
+  const p=+st.price, L=[+st.l1,+st.l2,+st.l3];
+  if(!p) return {c:"",t:"株価なし",k:9};
+  if(st.tp&&p>=+st.tp&&st.done.some(x=>x)) return {c:"tp",t:"利確ライン到達",k:-1};
+  if(L[2]&&p<=L[2]) return {c:"r",t:"3回目ライン到達",k:-4};
+  if(L[1]&&p<=L[1]) return {c:"r",t:"2回目ライン到達",k:-3};
+  if(L[0]&&p<=L[0]) return {c:"r",t:"1回目ライン到達",k:-2};
+  if(!L[0]) return {c:"",t:"ライン未設定",k:8};
+  const d=(p/L[0]-1)*100;
+  return {c:d<=5?"y":"",t:"1回目まで "+d.toFixed(1)+"%",k:d};
+}
+function mg(st){
+  const g=st.mgTag; if(!g) return null;
+  const age=Math.floor((new Date(today())-new Date(g.d))/86400000);
+  return {...g,age,fresh:age<=3};
+}
+
+/* ===== 画面 ===== */
+function render(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  $("#fab").style.display=tab==="list"?"block":"none";
+  const near=S.stocks.filter(x=>{const c=status(x).c;return c==="y"||c==="r";}).length;
+  const at=S.autoAt?S.autoAt.slice(5).replace("-","/"):"";
+  const stale=S.autoAt?bizDaysSince(S.autoAt.slice(0,10)):0;
+  const alerts=(stale>=3?`<span class="alert">⚠ 自動更新が${stale}営業日止まってる。GitHubのActionsを見てな</span>`:"")
+    +(S.ghBad?`<span class="alert" onclick="tab='set';render()">⚠ GitHubの鍵が使えへん（タップで作り方）</span>`:"")
+    +(S.autoErr&&S.autoErr.length?`<span class="alert" onclick="tab='set';render()">⚠ 前回の取得でエラーあり（タップで詳細）</span>`:"");
+  $("#sum").innerHTML=(tab!=="list"?"":(near?`<b>${near}銘柄</b>がラインに近い`:"ラインに近い銘柄はなし")+(at?`　<span>${at} 更新</span>`:""))+alerts;
+  $("#main").innerHTML=tab==="list"?listView():setView();
+}
+
+function gauge(st){
+  const p=+st.price,L=[+st.l1,+st.l2,+st.l3];
+  if(!p||!L[0]||!L[2]) return "";
+  const lo=L[2]*0.96, hi=Math.max(L[0]*1.08,Math.min(p,L[0]*1.12)*1.01);
+  const pos=v=>Math.max(0,Math.min(100,(hi-v)/(hi-lo)*100));  // 左が高い・右に行くほど安い
+  const over=p>hi;
+  return `<div class="gauge" style="--a:${pos(L[0])}%">
+    <div class="track"></div>
+    ${L.map((v,i)=>`<div class="tick t${i+1} ${st.done[i]?"done":""}" style="left:${pos(v)}%"></div>`).join("")}
+    <div class="pin ${pos(p)<12||over?"l":pos(p)>88?"r":""}" style="left:${over?0:pos(p)}%"><i>今 ${yen(p)}${over?` ・1回目まで${((p/L[0]-1)*100).toFixed(0)}%`:''}</i><b></b></div>
+  </div>`;
+}
+const LC=["var(--l1)","var(--l2)","var(--l3)"];
+let expanded={};
+function listView(){
+  let h=`<details class="rules"><summary>じぶんルールを見る</summary><div>${esc(S.rules)}</div></details>`;
+  if(!S.stocks.length) return h+`<div class="empty">右下の＋か kaidoki-codes.txt から銘柄を足してな</div>`;
+  const arr=S.stocks.map(st=>({st,s:status(st)})).sort((a,b)=>a.s.k-b.s.k);
+  const isBig=({st,s})=>s.c||st.review||(st.isNew&&!st.why)||expanded[st.id];
+  const big=arr.filter(isBig), far=arr.filter(x=>!isBig(x));
+  for(const {st,s} of big) h+=bigCard(st,s);
+  if(far.length){
+    h+=`<div class="far-h">まだ遠い銘柄</div>`;
+    for(const {st,s} of far) h+=`<div class="slim" onclick="expanded['${st.id}']=1;render()">
+      <div><span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span></div>
+      <div class="dist"><b>${yen(st.price)}</b>${s.t}</div></div>`;
+  }
+  return h;
+}
+function bigCard(st,s){
+  const p=+st.price, m=mg(st), near=s.c==="y"||s.c==="r";
+  const per=st.eps&&p?(p/st.eps).toFixed(1):"—", yld=st.div&&p?(st.div/p*100).toFixed(2):"—";
+  const flags=[
+    st.isNew&&!st.why?`<span class="flag n">新しく追加。編集で買う理由を書いてな</span>`:"",
+    st.review?`<span class="flag w">決算でEPSが変わった。ラインを見直して</span>`:"",
+    m&&m.fresh&&m.v==="up"?`<span class="flag w">信用買い残が増加中</span>`:""
+  ].join("");
+  const lines=[st.l1,st.l2,st.l3].map((v,i)=>
+    `<div class="ln ${v&&p&&p<=v?"hit":""}" style="--c:${LC[i]}" onclick="toggleDone('${st.id}',${i})"><small>${i+1}回目</small><span>${yen(v)}</span><i>${st.done[i]?"✓ 買った":""}</i></div>`).join("");
+  const mgLine=m?`信用買い残は<b style="color:${TAGS[m.v][1]}">${TAGS[m.v][0]}</b>（${m.age<=0?"今日":m.age+"日前"}に確認）`
+    :near?`買う前に信用残も見といてな`:"";
+  return `<div class="card">
+    <div class="top">
+      <div><span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>
+        <div class="meta">${esc(st.sector)}　PER ${per}倍　利回り ${yld}%</div></div>
+      <div><a class="px" href="${yahoo(st.code)}" target="_blank" rel="noopener">${yen(st.price)}<span>円</span></a>
+        <div class="pd">${st.pdate?(st.pdate===today()&&st.asof?esc(st.asof)+"時点":esc(st.pdate.slice(5).replace("-","/"))+" "+ago(st.pdate)):""}</div></div>
+    </div>
+    <div class="state ${s.c}">${s.t}</div>
+    ${flags?`<div class="flags">${flags}</div>`:""}
+    ${gauge(st)}
+    <div class="lines">${lines}</div>
+    ${mgLine?`<div class="mg">${mgLine}</div>`:""}
+    ${linkRow(st.code)}
+    <div class="row">
+      <button class="btn ${near?"p":""}" onclick="checkSheet('${st.id}')">買う前の確認</button>
+      <button class="btn" onclick="editSheet('${st.id}')">編集</button>
+      ${expanded[st.id]&&!s.c?`<button class="btn" style="flex:.5" onclick="delete expanded['${st.id}'];render()">畳む</button>`:""}
+    </div>
+  </div>`;
+}
+
+function errView(){
+  if(!S.autoErr||!S.autoErr.length) return "";
+  return `<div class="warn" style="margin:0 0 14px"><b>前回の自動取得のエラー</b><br>${S.autoErr.map(esc).join("<br>")}
+  <div style="font-weight:500;margin-top:6px">1回だけなら様子見でOK。何日も続くなら、この画面のスクショをClaudeに送ってな。</div></div>`;
+}
+function setView(){
+  return `${errView()}<div class="panel">
+  <label style="margin-top:0">じぶんルール（ウォッチの上に出る）</label>
+  <textarea id="rules" style="min-height:110px">${esc(S.rules)}</textarea>
+  <button class="btn p" style="margin-top:8px" onclick="S.rules=$('#rules').value;save();alert('保存した')">ルールを保存</button>
+
+  <details class="sec" ${ghOn()?"":"open"}><summary>GitHubと連携 ${ghOn()?`<span class="gh">連携中</span>`:""}</summary>
+  <div class="hint">連携すると、＋で銘柄を足したりラインを直したりした時に、kaidoki-codes.txt へ自動で書き込む。数分で株価が入って、通知の対象にもなる。</div>
+  <div class="g2"><div><label>ユーザー名</label><input id="g_owner" value="${esc(S.gh.owner||"")}"></div><div><label>リポジトリ名</label><input id="g_repo" value="${esc(S.gh.repo||"kaidoki")}"></div></div>
+  <label>鍵（アクセストークン）</label><input id="g_token" type="password" placeholder="${S.gh.token?"登録済み（変える時だけ入力）":"github_pat_… を貼る"}">
+  <div class="row"><button class="btn p" onclick="saveGh();ghTest()">保存して接続テスト</button>${S.gh.token?`<button class="btn d" style="flex:.6" onclick="if(confirm('鍵を消す？')){delete S.gh.token;save();render();}">鍵を消す</button>`:""}</div>
+  <details style="margin-top:10px" ${S.gh.token?"":"open"}><summary style="font-size:13px;font-weight:800;color:var(--cobalt)">鍵の作り方（忘れた時はここ）</summary>
+  <div class="why" style="margin-top:8px;font-size:13px">1. 下のボタンでGitHubの「鍵を作る」画面を開く
+2. Token name：<b>kaidoki</b>
+3. Expiration：<b>No expiration</b>（期限なし）
+4. Repository access：<b>Only select repositories</b> → <b>kaidoki</b> だけ選ぶ
+5. Permissions の Repository permissions →「<b>Contents</b>」を <b>Read and write</b>
+6. 一番下の「Generate token」→ 出てきた github_pat_… をコピー
+7. この画面の「鍵」の欄に貼って「保存して接続テスト」
+
+※鍵は1回しか表示されへん。チャットやスクショには載せんといてな</div>
+  <a class="btn" style="margin-top:8px" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHubの「鍵を作る」画面を開く</a>
+  </details>
+  </details>
+
+  <details class="sec"><summary>業種ごとのPERの目安</summary>
+  <div class="hint">成熟した業種ほど低く、成長期待が大きい業種ほど高い。下限に近いほど割安寄り。ざっくりの目安やから、下の欄で直せる。</div>
+  <table style="margin-top:8px">${S.sectors.map(s=>`<tr><td>${esc(s.n)}</td><td class="n">${s.lo}〜${s.hi}倍</td></tr>`).join("")}</table>
+  <label>直す時は1行に「業種名,下限,上限」</label>
+  <textarea id="secs" style="min-height:160px">${S.sectors.map(s=>`${s.n},${s.lo},${s.hi}`).join("\n")}</textarea>
+  <div class="row"><button class="btn p" onclick="saveSecs()">保存</button><button class="btn" onclick="if(confirm('初期値に戻す？')){S.sectors=DEFAULT_SECTORS;save();render();}">初期値に戻す</button></div>
+  </details>
+
+  <details class="sec"><summary>バックアップ（機種変更の前に）</summary>
+  <div class="row"><button class="btn" onclick="$('#bk').value=JSON.stringify(S);$('#bk').select()">書き出し</button><button class="btn" onclick="importData()">読み込み</button></div>
+  <textarea id="bk" placeholder="書き出しを押すとここに出る／読み込む時はここに貼る" style="margin-top:8px;font-size:12px"></textarea>
+  <div class="hint">ラインと銘柄は kaidoki-codes.txt にもあるから、スマホが変わってもそこは消えへん。ここで守るのは「理由・崩れ条件・買った印・信用残」や。</div>
+  </details></div>`;
+}
+function saveSecs(){
+  const a=$("#secs").value.split("\n").map(l=>l.split(",").map(x=>x.trim())).filter(a=>a[0]&&!isNaN(+a[1])&&!isNaN(+a[2])).map(a=>({n:a[0],lo:+a[1],hi:+a[2]}));
+  if(!a.length) return alert("形式が読めへんかった"); S.sectors=a; save(); render();
+}
+function importData(){
+  try{const d=JSON.parse($("#bk").value); if(!d.stocks) throw 0; if(!confirm("今のデータを上書きする？"))return; localStorage.setItem(KEY,JSON.stringify(d)); location.reload();}
+  catch(e){alert("読み込めへんかった");}
+}
+
+/* ===== GitHub連携（kaidoki-codes.txt を書き換える） ===== */
+S.gh=S.gh||{};
+(function(){const h=location.hostname,m=h.match(/^([^.]+)\.github\.io$/);if(m&&!S.gh.owner){S.gh.owner=m[1];S.gh.repo=location.pathname.split("/")[1]||"kaidoki";}})();
+const ghOn=()=>!!(S.gh.token&&S.gh.owner&&S.gh.repo);
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),3200);}
+const b64e=t=>{const b=new TextEncoder().encode(t);let s="";b.forEach(x=>s+=String.fromCharCode(x));return btoa(s);};
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+async function ghCodes(change,msg){
+  const url=`https://api.github.com/repos/${S.gh.owner}/${S.gh.repo}/contents/kaidoki-codes.txt`;
+  const H={Authorization:"Bearer "+S.gh.token,Accept:"application/vnd.github+json"};
+  const g=await fetch(url,{headers:H,cache:"no-store"});
+  if(g.status===401) S.ghBad=true;save();throw new Error("鍵が使えへん。設定の「鍵の作り方」を見てな");
+  if(g.status===404) throw new Error("kaidoki-codes.txt が見つからへん（ユーザー名・リポジトリ名を確認）");
+  if(!g.ok) throw new Error("GitHubの読み込みに失敗（"+g.status+"）");
+  const f=await g.json();
+  const lines=b64d(f.content).replace(/\n$/,"").split("\n");
+  const out=change(lines).join("\n")+"\n";
+  const p=await fetch(url,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:msg,content:b64e(out),sha:f.sha})});
+  if(p.status===403) throw new Error("書き込みの権限がない（鍵の Contents を Read and write に）");
+  if(!p.ok) throw new Error("GitHubへの保存に失敗（"+p.status+"）");
+}
+const lineCode=l=>(l.split("#")[0].trim().split(/\s+/)[0]||"").toUpperCase();
+const upsertLine=(code,line)=>lines=>{const i=lines.findIndex(l=>lineCode(l)===code);if(i>=0)lines[i]=line;else lines.push(line);return lines;};
+const removeLine=code=>lines=>lines.filter(l=>lineCode(l)!==code);
+async function ghSync(fn,msg,okText){
+  if(!ghOn()) return;
+  toast("GitHubに保存中…");
+  try{await ghCodes(fn,msg);S.ghBad=false;save();toast(okText);}catch(e){toast("⚠ "+e.message);render();}
+}
+async function ghTest(){
+  saveGh(); if(!ghOn()) return toast("3つとも入れてな");
+  const r=await fetch(`https://api.github.com/repos/${S.gh.owner}/${S.gh.repo}/contents/kaidoki-codes.txt`,{headers:{Authorization:"Bearer "+S.gh.token}});
+  S.ghBad=!r.ok&&r.status===401; save(); render();
+  toast(r.ok?"つながった！これでアプリから銘柄を足せるで":r.status===401?"⚠ 鍵が使えへん":"⚠ 見つからへん（"+r.status+"）");
+}
+function saveGh(){S.gh.owner=$("#g_owner").value.trim();S.gh.repo=$("#g_repo").value.trim();const t=$("#g_token").value.trim();if(t)S.gh.token=t;save();}
+
+/* ===== シート ===== */
+function openSheet(h){$("#sheet").innerHTML=h;$("#ov").classList.add("on");}
+function closeSheet(){$("#ov").classList.remove("on");}
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeSheet();});
+
+function toggleDone(id,i){
+  const st=byId(id); st.done[i]=!st.done[i]; save(); render();
+}
+
+function checkSheet(id){
+  const st=byId(id), m=mg(st);
+  const fri=new Date(Date.now()+9*3600000).getUTCDay()===5;
+  const next=st.done.indexOf(false);
+  openSheet(`<h2>${esc(st.name)} を買う前に</h2>
+  ${fri?`<div class="warn">今日は金曜日やで（短期で入るならルール違反）</div>`:""}
+  ${st.review?`<div class="warn">決算でEPSが変わってる。ラインが古いかもしれへん</div>`:""}
+  <label>買う理由</label><div class="why">${esc(st.why)||"（未入力）"}</div>
+  <label>この時は買わない</label><div class="why">${esc(st.ng)||"（未入力）"}</div>
+  <label>信用買い残（数日〜1週間の流れ）</label>
+  <a class="btn" href="${kabutan(st.code)}" target="_blank" rel="noopener">信用残を見る（株探・日次）↗</a>
+  <div class="hint">開いたら表の上の「日次」を押してな</div>
+  <div class="row">${Object.entries(TAGS).map(([k,[t,c]])=>`<button class="btn" style="color:${c};${m&&m.fresh&&m.v===k?"outline:2px solid "+c:""}" onclick="setTag('${id}','${k}')">${t}</button>`).join("")}</div>
+  ${m&&m.fresh&&m.v==="up"?`<div class="warn">買い残が増えてる。もう一段下げる余地あり。少なめに。</div>`:""}
+  <div class="row" style="margin-top:16px">
+    <button class="btn" onclick="closeSheet()">やめとく</button>
+    ${next>=0?`<button class="btn p" onclick="toggleDone('${id}',${next});closeSheet()">確認した・${next+1}回目買った</button>`:""}
+  </div>
+  <div class="hint">買った印はカードのラインのマスをタップしても付け外しできる。</div>`);
+}
+function setTag(id,v){byId(id).mgTag={v,d:today()};save();render();checkSheet(id);}
+
+function editSheet(id){
+  const isNew=!id;
+  const st=isNew?{id:"s"+Date.now(),code:"",name:"",sector:"建設業",price:"",pdate:"",eps:"",div:"",l1:"",l2:"",l3:"",tp:"",why:"",ng:"",done:[false,false,false]}:byId(id);
+  const ro=st.repoLines&&!ghOn()?"readonly":"";
+  openSheet(`<h2>${isNew?"銘柄を追加":"編集"}</h2>
+  ${isNew?(ghOn()?`<div class="hint" style="margin-top:0"><span class="gh">連携中</span> コードだけ入れて保存したらOK。数分で銘柄名・株価・ラインが入るで。</div>`:`<div class="hint" style="margin-top:0">設定で GitHub と連携すると、ここから足した銘柄も株価が自動で入るようになる。</div>`):""}
+  <div class="g2"><div><label>銘柄名</label><input id="e_name" value="${esc(st.name)}"></div>
+  <div><label>コード</label><input id="e_code" value="${esc(st.code)}"></div></div>
+  <label>業種</label><select id="e_sector" onchange="hint()">${S.sectors.map(s=>`<option ${s.n===st.sector?"selected":""}>${esc(s.n)}</option>`).join("")}</select>
+  <div class="g3"><div><label>株価</label><input id="e_price" type="number" inputmode="decimal" value="${st.price}" oninput="hint()"></div>
+  <div><label>EPS</label><input id="e_eps" type="number" inputmode="decimal" value="${st.eps}" oninput="hint()"></div>
+  <div><label>配当</label><input id="e_div" type="number" inputmode="decimal" value="${st.div}" oninput="hint()"></div></div>
+  <div class="hint" id="hint"></div>
+  <label>買いライン ${st.repoLines?"（kaidoki-codes.txt で決めてる）":""}</label>
+  <div class="g3"><input id="e_l1" type="number" inputmode="decimal" value="${st.l1}" ${ro}><input id="e_l2" type="number" inputmode="decimal" value="${st.l2}" ${ro}><input id="e_l3" type="number" inputmode="decimal" value="${st.l3}" ${ro}></div>
+  ${ro?"":`<button class="btn" style="margin-top:8px" onclick="autoLines()">業種PERから自動で入れる</button>`}
+  <div class="hint" ${ghOn()?'style="display:none"':""}>通知が欲しい時は、この1行を kaidoki-codes.txt に貼ってな（同じコードの行は置き換え）<br><code id="cl">${esc(codesLine(st))}</code>
+  <button class="btn" style="margin-top:6px" onclick="copyLine()">この1行をコピー</button></div>
+  <label>利確ライン（任意）</label><input id="e_tp" type="number" inputmode="decimal" value="${st.tp||""}">
+  <label>買う理由</label><textarea id="e_why">${esc(st.why)}</textarea>
+  <label>この時は買わない</label><textarea id="e_ng">${esc(st.ng)}</textarea>
+  <div class="row" style="margin-top:14px">
+    ${isNew?"":`<button class="btn d" onclick="delStock('${st.id}')">削除</button>`}
+    <button class="btn" onclick="closeSheet()">やめる</button>
+    <button class="btn p" onclick="saveStock('${st.id}',${isNew})">保存</button>
+  </div>`);
+  hint();
+}
+function hint(){
+  const s=sec($("#e_sector").value),p=+$("#e_price").value,eps=+$("#e_eps").value,dv=+$("#e_div").value;
+  let t=`${esc(s.n)}のPER目安：${s.lo}〜${s.hi}倍`;
+  if(p&&eps) t+=`　今：<b>${(p/eps).toFixed(1)}倍</b>`;
+  if(p&&dv) t+=`　利回り：<b>${(dv/p*100).toFixed(2)}%</b>`;
+  if(eps) t+=`<br>PER案：${s.lo+2}倍=${yen(Math.round(eps*(s.lo+2)))}／${s.lo+1}倍=${yen(Math.round(eps*(s.lo+1)))}／${s.lo}倍=${yen(Math.round(eps*s.lo))}`;
+  if(dv) t+=`<br>利回り案：3.5%=${yen(Math.round(dv/.035))}／4%=${yen(Math.round(dv/.04))}／4.5%=${yen(Math.round(dv/.045))}`;
+  $("#hint").innerHTML=t;
+  const tmp={code:$("#e_code").value.trim().toUpperCase(),name:$("#e_name").value.trim(),l1:$("#e_l1").value,l2:$("#e_l2").value,l3:$("#e_l3").value};
+  $("#cl").textContent=codesLine(tmp);
+}
+function autoLines(){
+  const s=sec($("#e_sector").value),eps=+$("#e_eps").value; if(!eps) return alert("EPSを入れてな");
+  $("#e_l1").value=Math.round(eps*(s.lo+2));$("#e_l2").value=Math.round(eps*(s.lo+1));$("#e_l3").value=Math.round(eps*s.lo);hint();
+}
+function copyLine(){
+  const t=$("#cl").textContent;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert("コピーした。GitHubの kaidoki-codes.txt に貼ってな")).catch(()=>prompt("長押しでコピーしてな",t));
+}
+function saveStock(id,isNew){
+  const v=k=>$("#e_"+k).value, n=k=>+v(k)||"";
+  if(!v("name").trim()&&!v("code").trim()) return alert("コードか銘柄名を入れてな");
+  if(ghOn()&&!/^[0-9A-Za-z]{4}$/.test(v("code").trim())) return alert("コードは4ケタで入れてな");
+  const st=isNew?{id,done:[false,false,false]}:byId(id);
+  const oldP=st.price;
+  const oldCode=st.code, oldLine=st.code?codesLine(st):"";
+  Object.assign(st,{name:v("name").trim()||v("code").trim().toUpperCase(),code:v("code").trim().toUpperCase(),sector:v("sector"),price:n("price"),eps:n("eps"),div:n("div"),
+    l1:n("l1"),l2:n("l2"),l3:n("l3"),tp:n("tp"),why:v("why"),ng:v("ng"),isNew:false});
+  if(st.price!==oldP) st.pdate=today();
+  S.hidden=S.hidden.filter(c=>c!==st.code);
+  if(isNew){S.stocks.push(st); if(ghOn()) st.isNew=true;}
+  save();closeSheet();render();
+  if(ghOn()&&st.code){
+    const line=codesLine(st);
+    if(isNew||line!==oldLine||oldCode!==st.code){
+      const fn=lines=>{if(oldCode&&oldCode!==st.code) lines=removeLine(oldCode)(lines); return upsertLine(st.code,line)(lines);};
+      ghSync(fn,`${st.name}（${st.code}）を${isNew?"追加":"更新"}`,isNew?"追加した！数分で株価が入るで":"GitHubにも保存した");
+    }
+  }
+}
+function delStock(id){
+  if(!confirm(ghOn()?"消す？（GitHubからも消える）":"消す？（kaidoki-codes.txt に残ってたら、そっちからも消してな）"))return;
+  const st=byId(id); if(st.code&&!S.hidden.includes(st.code)) S.hidden.push(st.code);
+  S.stocks=S.stocks.filter(x=>x.id!==id);save();closeSheet();render();
+  if(ghOn()&&st.code) ghSync(removeLine(st.code),`${st.name}（${st.code}）を削除`,"GitHubからも消した");
+}
+
+/* ===== 自動データ（kaidoki-data.json）を取り込む ===== */
+const pushQ=[];
+async function loadAuto(){
+  try{
+    const r=await fetch("kaidoki-data.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
+    const d=await r.json();
+    for(const [code,a] of Object.entries(d.stocks||{})){
+      if(S.hidden.includes(code)) continue;
+      let st=S.stocks.find(x=>x.code===code);
+      if(!st){st={id:"a"+code,code,name:a.name||code,sector:a.sector||"その他",price:"",pdate:"",eps:"",div:"",l1:"",l2:"",l3:"",tp:"",why:"",ng:"",done:[false,false,false],isNew:true};S.stocks.push(st);}
+      if(a.name&&(!st.name||st.name===code)) st.name=a.name;
+      if(a.sector&&(st.isNew||!st.sector||st.sector==="その他")) st.sector=a.sector;
+      if(a.price&&(!st.pdate||a.date>=st.pdate)){st.price=a.price;st.pdate=a.date;st.asof=a.asof||"";}
+      if(a.eps&&(!st.eps||st.isNew)) st.eps=a.eps;
+      if(a.div&&(!st.div||st.isNew)) st.div=a.div;
+      if(a.lines&&a.lines.length===3){[st.l1,st.l2,st.l3]=a.lines;st.repoLines=true;}
+      else{st.repoLines=false; if(!st.l1&&st.eps){const s=sec(st.sector);st.l1=Math.round(st.eps*(s.lo+2));st.l2=Math.round(st.eps*(s.lo+1));st.l3=Math.round(st.eps*s.lo);}
+        if(st.l1&&ghOn()&&!st.linesPushed){st.linesPushed=true;pushQ.push(st);}}
+      st.review=!!a.review;
+    }
+    S.autoAt=d.updated; S.autoErr=d.errors||[]; save(); render();
+    if(pushQ.length){const q=pushQ.splice(0);ghSync(lines=>{q.forEach(st=>lines=upsertLine(st.code,codesLine(st))(lines));return lines;},"仮のラインを登録","仮のラインをGitHubに登録した（通知の対象になったで）");}
+  }catch(e){}
+}
+
+/* ===== 東証の休場日（土日以外）2026〜2027 ===== */
+const HOLI=new Set(["2026-01-01","2026-01-02","2026-01-12","2026-02-11","2026-02-23","2026-03-20","2026-04-29","2026-05-04","2026-05-05","2026-05-06","2026-07-20","2026-08-11","2026-09-21","2026-09-22","2026-09-23","2026-10-12","2026-11-03","2026-11-23","2026-12-31",
+"2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23","2027-12-31"]);
+const isOpenDay=d=>{const w=d.getUTCDay();return w!==0&&w!==6&&!HOLI.has(d.toISOString().slice(0,10));};
+function bizDaysSince(ymd){
+  if(!ymd) return 0; let n=0; const d=new Date(ymd+"T00:00:00Z"), end=new Date(today()+"T00:00:00Z");
+  while(d<end){d.setUTCDate(d.getUTCDate()+1); if(isOpenDay(d)) n++;}
+  return n;
+}
+
+/* ===== 時計と朝・昼・晩 ===== */
+const ICON={
+ asa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 6v3M5.6 10.6l1.6 1.6M18.4 10.6l-1.6 1.6"/></svg>',
+ hiru:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+ ban:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>'};
+const THEME={asa:["#FFF2CF","#1D2540"],hiru:["#DDF0FF","#1D2540"],ban:["#1D2540","#FFFFFF"]};
+function market(d){
+  const wd=d.getUTCDay(), m=d.getUTCHours()*60+d.getUTCMinutes();
+  if(wd===0||wd===6) return "今日は休場（土日）";
+  if(!isOpenDay(d)) return "今日は休場（祝日・年末年始）";
+  if(m<540) return "寄り前（9:00から）";
+  if(m<690) return "前場の取引中";
+  if(m<750) return "昼休み（12:30から後場）";
+  if(m<930) return "後場の取引中";
+  if(m<960) return "引け後・まもなく自動更新";
+  return "引け後・信用残は明日16時";
+}
+function tick(){
+  const d=new Date(Date.now()+9*3600000), h=d.getUTCHours(), mi=d.getUTCMinutes();
+  const t=h>=5&&h<11?"asa":h>=11&&h<17?"hiru":"ban";
+  document.body.dataset.tod=t;
+  const el=$("#clock");
+  el.style.setProperty("--tbg",THEME[t][0]); el.style.setProperty("--tfg",THEME[t][1]);
+  el.innerHTML=`<div><div class="tm">${h}:${String(mi).padStart(2,"0")}<small>${["日","月","火","水","木","金","土"][d.getUTCDay()]}</small></div><div class="mk">${market(d)}</div></div>
+   <div class="tod">${[["asa","朝"],["hiru","昼"],["ban","晩"]].map(([k,n])=>`<span class="${k===t?"on":""}">${ICON[k]}${n}</span>`).join("")}</div>`;
+}
+(function(){let h="";for(let k=0;k<34;k++){const x=(k*37%100)+(k%3)*.7,y=(k*53%100),d=(k%7)*.45,sz=k%5===0?3:2;h+=`<i style="left:${x}%;top:${y}%;animation-delay:${d}s;width:${sz}px;height:${sz}px"></i>`;}$("#stars").innerHTML=h;})();
+tick(); setInterval(tick,15000);
+
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();});
+$("#fab").onclick=()=>editSheet();
+render(); loadAuto();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("kaidoki-sw.js").catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "かいどきメモ",
+  "short_name": "かいどき",
+  "start_url": "kaidoki.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#d7f0e6",
+  "theme_color": "#d7f0e6",
+  "icons": [
+    {"src": "kaidoki-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "kaidoki-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
