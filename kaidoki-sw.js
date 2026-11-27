@@ -1,5 +1,5 @@
 // かいどきメモ service worker：ネット優先、つながらへん時はキャッシュ
-const CACHE = "kaidoki-v22";
+const CACHE = "kaidoki-v24";
 const FILES = ["./kaidoki.html", "./kaidoki-manifest.json", "./kaidoki-icon-192.png", "./kaidoki-icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

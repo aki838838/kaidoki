@@ -371,11 +371,18 @@ function chartView(st){
     g+=c.v.map((v,i)=>`<rect x="${(x(i)-bw/2).toFixed(1)}" y="${(plotB+4+VH*(1-v/100)).toFixed(1)}" width="${bw.toFixed(1)}" height="${(VH*v/100).toFixed(1)}" fill="#B7BED8" opacity=".8"/>`).join("");}
   // 目盛り
   const t=(xx,yy,txt,anchor="start",col="#8A93AD")=>`<text x="${xx}" y="${yy}" font-size="8.5" fill="${col}" text-anchor="${anchor}" font-family="Outfit,sans-serif">${txt}</text>`;
-  g+=t(P+1,TOP-3,"1年の高値 "+yen(Math.round(c.hi52||pmax)))+t(P+1,plotB-2,"1年の安値 "+yen(Math.round(c.lo52||pmin)));
+  g+=t(P+1,TOP-3,"1年の高値 "+yen(Math.round(c.hi52||pmax))+"　安値 "+yen(Math.round(c.lo52||pmin)));
   if(c.dates) g+=t(P,H-2,c.dates[0])+t((W-R)/2,H-2,c.dates[1],"middle")+t(W-R,H-2,c.dates[2],"end");
   const lastY=y(c.c[c.c.length-1]);
-  labs.sort((a,b)=>a.y-b.y); for(let i=1;i<labs.length;i++) if(labs[i].y<labs[i-1].y+10) labs[i].y=labs[i-1].y+10;
-  g+=labs.map(l=>`<text x="${W-R+3}" y="${(l.y+3.5).toFixed(1)}" font-size="9" fill="${l.col}" font-family="Outfit,sans-serif">${l.lab}</text>`).join("");
+  // 文字が重なる時は、かたまりごと元の位置の真ん中にそろえて上下に広げ、線の端から細い引き出し線でつなぐ
+  labs.forEach(l=>l.y0=l.y); labs.sort((a,b)=>a.y0-b.y0);
+  const GAP=9.5; let groups=labs.map(l=>[l]);
+  for(let changed=true;changed;){changed=false;
+    const pos=gr=>{const mid=gr.reduce((t,l)=>t+l.y0,0)/gr.length;return gr.map((l,i)=>mid+(i-(gr.length-1)/2)*GAP);};
+    for(let i=1;i<groups.length;i++){const a=pos(groups[i-1]),b=pos(groups[i]);
+      if(b[0]<a[a.length-1]+GAP){groups.splice(i-1,2,groups[i-1].concat(groups[i]));changed=true;break;}}
+    if(!changed) groups.forEach(gr=>{const p=pos(gr);gr.forEach((l,i)=>l.y=p[i]);});}
+  g+=labs.map(l=>`${Math.abs(l.y-l.y0)>1.5?`<polyline points="${W-R},${l.y0.toFixed(1)} ${W-R+4},${l.y0.toFixed(1)} ${W-R+8},${l.y.toFixed(1)}" fill="none" stroke="${l.col}" stroke-width=".8" opacity=".7"/>`:""}<text x="${W-R+(Math.abs(l.y-l.y0)>1.5?9:3)}" y="${(l.y+3.2).toFixed(1)}" font-size="9" fill="${l.col}" font-family="Outfit,sans-serif">${l.lab}</text>`).join("");
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1年のチャート">
     ${g}<polyline points="${path(c.m)}" fill="none" stroke="#9AA3D9" stroke-width="1.3"/>
     <polyline points="${path(c.c)}" fill="none" stroke="#1D2540" stroke-width="1.8" stroke-linejoin="round"/>
