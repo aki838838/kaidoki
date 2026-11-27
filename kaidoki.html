@@ -324,7 +324,7 @@ function bigCard(st,s){
   return `<div class="card">
     <div class="top">
       <div><span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>
-        <div class="meta">${esc(st.sector)}　PER ${per}倍　利回り ${yld}%</div></div>
+        <div class="meta">${esc(st.sector||"業種は取得中")}　PER ${per}倍　利回り ${yld}%</div></div>
       <div><a class="px" href="${yahoo(st.code)}" target="_blank" rel="noopener">${yen(st.price)}<span>円</span></a>
         <div class="pd">${st.pdate?(st.pdate===today()&&st.asof?esc(st.asof)+"時点":esc(st.pdate.slice(5).replace("-","/"))+" "+ago(st.pdate)):""}</div></div>
     </div>
@@ -473,14 +473,14 @@ function setTag(id,v){byId(id).mgTag={v,d:today()};save();render();checkSheet(id
 
 function editSheet(id){
   const isNew=!id;
-  const st=isNew?{id:"s"+Date.now(),code:"",name:"",sector:"建設業",price:"",pdate:"",eps:"",div:"",l1:"",l2:"",l3:"",tp:"",why:"",ng:"",done:[false,false,false]}:byId(id);
+  const st=isNew?{id:"s"+Date.now(),code:"",name:"",sector:"",price:"",pdate:"",eps:"",div:"",l1:"",l2:"",l3:"",tp:"",why:"",ng:"",done:[false,false,false]}:byId(id);
   const ro=st.repoLines&&!ghOn()?"readonly":"";
   openSheet(`<h2>${isNew?"銘柄を追加":"編集"}</h2>
   ${isNew?(ghOn()?`<div class="hint" style="margin-top:0"><span class="gh">連携中</span> コードだけ入れて保存したらOK。数分で銘柄名・株価・ラインが入るで。</div>`:`<div class="hint" style="margin-top:0">設定で GitHub と連携すると、ここから足した銘柄も株価が自動で入るようになる。</div>`):""}
   <div class="g2"><div><label>銘柄名</label><input id="e_name" value="${esc(st.name)}" ${isNew?'placeholder="空でもOK"':""}></div>
   <div><label>コード</label><input id="e_code" value="${esc(st.code)}" ${isNew?`inputmode="text" autocomplete="off" placeholder="例）5401" onkeydown="if(event.key==='Enter'){saveStock('${st.id}',true)}"`:""}>
   ${isNew?`<button class="btn p" style="margin-top:6px;padding:6px 0;font-size:13px;box-shadow:0 2px 0 var(--ink)" onclick="saveStock('${st.id}',true)">追加</button>`:""}</div></div>
-  <label>業種</label><select id="e_sector" onchange="hint()">${S.sectors.map(s=>`<option ${s.n===st.sector?"selected":""}>${esc(s.n)}</option>`).join("")}</select>
+  <label>業種</label><select id="e_sector" onchange="hint()">${isNew||!st.sector?`<option value="" selected>自動で入る（東証の分類）</option>`:""}${S.sectors.map(s=>`<option ${s.n===st.sector?"selected":""}>${esc(s.n)}</option>`).join("")}</select>
   <div class="g3"><div><label>株価</label><input id="e_price" type="number" inputmode="decimal" value="${st.price}" oninput="hint()"></div>
   <div><label>EPS</label><input id="e_eps" type="number" inputmode="decimal" value="${st.eps}" oninput="hint()"></div>
   <div><label>配当</label><input id="e_div" type="number" inputmode="decimal" value="${st.div}" oninput="hint()"></div></div>
@@ -503,7 +503,7 @@ function editSheet(id){
 }
 function hint(){
   const s=sec($("#e_sector").value),p=+$("#e_price").value,eps=+$("#e_eps").value,dv=+$("#e_div").value;
-  let t=`${esc(s.n)}のPER目安：${s.lo}〜${s.hi}倍`;
+  let t=$("#e_sector").value?`${esc(s.n)}のPER目安：${s.lo}〜${s.hi}倍`:"業種は追加した後に自動で入るで";
   if(p&&eps) t+=`　今：<b>${(p/eps).toFixed(1)}倍</b>`;
   if(p&&dv) t+=`　利回り：<b>${(dv/p*100).toFixed(2)}%</b>`;
   if(eps) t+=`<br>PER案：${s.lo+2}倍=${yen(Math.round(eps*(s.lo+2)))}／${s.lo+1}倍=${yen(Math.round(eps*(s.lo+1)))}／${s.lo}倍=${yen(Math.round(eps*s.lo))}`;
