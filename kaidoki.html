@@ -70,9 +70,9 @@ button{font-family:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--hd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:calc(env(safe-area-inset-top) + 12px) 18px 10px}
 .hd{display:flex;align-items:center;gap:10px}
 .hd img{width:36px;height:36px;border-radius:12px;transform:rotate(-6deg);box-shadow:0 3px 0 rgba(29,37,64,.15)}
-h1{font-family:var(--jp);font-size:20px;font-weight:800;margin:0;letter-spacing:.04em;color:var(--on)}
+h1{white-space:nowrap;font-family:var(--jp);font-size:19px;font-weight:800;margin:0;letter-spacing:.04em;color:var(--on)}
 .tabs{margin-left:auto;display:flex;background:rgba(255,255,255,.6);border-radius:999px;padding:3px}
-.tabs button{border:none;background:none;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.tabs button{white-space:nowrap;border:none;background:none;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--sub)}
 .tabs button.on{background:var(--ink);color:#fff}
 .summary{margin:10px 0 0;font-size:13px;color:var(--onsub)}
 .alert{display:block;margin-top:8px;background:#FFE6DF;color:#B23A1E;border:2px solid #B23A1E;border-radius:12px;padding:6px 10px;font-weight:800;font-size:12.5px}
@@ -212,6 +212,77 @@ details.sec{margin-top:20px}details.sec summary{font-size:13px;color:var(--cobal
 .empty{text-align:center;color:var(--onsub);padding:48px 0;font-weight:700}
 code{background:#EEF1F6;border-radius:8px;padding:3px 7px;font-size:13px;word-break:break-all}
 @media (prefers-reduced-motion:reduce){.pin{transition:none}.sheet{animation:none}}
+/* ===== 持ち株 ===== */
+.up{color:#14875F}.dn{color:#D8402A}
+.hsum .hs-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.hs-l{font-size:12px;font-weight:700;color:var(--sub)}
+.hs-v{font-family:var(--num);font-weight:600;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.hs-v small,.hs-pl small{font-family:var(--jp);font-size:12px;margin-left:3px;color:var(--sub)}
+.hs-pl{font-family:var(--num);font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+.hs-pl small{display:block;text-align:right;font-family:var(--num);font-size:13px;color:inherit}
+.hs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.hs-grid div{background:#F3F5FA;border-radius:14px;padding:8px 12px}
+.hs-grid span{display:block;font-size:11px;color:var(--sub);font-weight:700;line-height:1.4}
+.hs-grid b{font-family:var(--num);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.hs-acct{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ac{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.hs-acct .ac{margin-left:0;font-size:12px;padding:3px 10px}
+.ac.nisa{background:#DFF5EA;color:#14875F}.ac.toku{background:#E3E9FF;color:var(--cobalt)}
+.seg{display:flex;background:#EEF1F6;border-radius:999px;padding:3px;width:max-content;margin:0 auto 6px}
+.seg button{border:none;background:none;border-radius:999px;padding:5px 16px;font-size:12.5px;font-weight:800;color:var(--sub)}
+.seg button.on{background:var(--ink);color:#fff}
+.piewrap{display:flex;align-items:center;gap:14px}
+.pie{width:46%;max-width:180px;flex:none}
+.pie .pt{font-size:11px;fill:var(--sub);font-weight:700}
+.pie .pv{font-family:var(--num);font-size:19px;font-weight:700;fill:var(--ink)}
+.leg{list-style:none;margin:0;padding:0;flex:1;min-width:0;font-size:12.5px}
+.leg li{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px dashed var(--hair)}
+.leg li:last-child{border-bottom:none}
+.leg i{flex:none;width:10px;height:10px;border-radius:3px}
+.leg span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.leg b{font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums}
+.htools{display:flex;gap:8px;justify-content:center;margin:2px 0 16px}
+.hrow{background:var(--paper);border-radius:20px;padding:12px 16px;margin-bottom:10px;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.hr1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hr1 .nm{font-size:16px}
+.hp{text-align:right;white-space:nowrap}
+.hp b{display:block;font-family:var(--num);font-weight:600;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
+.hp small{font-family:var(--num);font-size:12px;font-weight:700}
+.hr2,.hr3{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.hr2{color:var(--sub)}.hr2 span:last-child{font-weight:800}
+.hr3{color:var(--sub)}.hr3 b{color:var(--ink);font-family:var(--num)}
+body[data-tod="ban"] .summary .up{color:#6FE0B2}body[data-tod="ban"] .summary .dn{color:#FF9C88}
+@media (max-width:360px){h1{font-size:16px}.tabs button{padding:6px 8px;font-size:12px}}
+.bknag{display:flex;align-items:center;gap:10px;background:#FFF1D6;border:2px solid #FFA51F;border-radius:18px;padding:10px 14px;margin-bottom:14px}
+.bknag b{display:block;font-size:14px}.bknag span{font-size:12px;color:#8A5A00;line-height:1.5;display:block}
+.bknag button{flex:none;border:2px solid var(--ink);background:#fff;border-radius:12px;padding:6px 14px;font-weight:800;font-size:13px;box-shadow:0 2px 0 var(--ink);color:var(--ink)}
+.skew{margin-top:10px}.skew.ok{font-size:12.5px;font-weight:700;color:#14875F;background:#EDF7F1;border-radius:12px;padding:6px 10px}
+ul.skew{background:#FFF6E6;border-radius:12px;padding:4px 10px}
+.addbuy{margin-top:12px;background:#F3F5FA;border-radius:16px;padding:10px 12px}
+.ab-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.ab-h b{font-size:13px}
+.seg.sm{margin:0}.seg.sm button{padding:3px 10px;font-size:11.5px}
+.ab-now{font-size:12px;color:var(--sub);font-weight:700;margin:6px 0 4px}
+.ab-r{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:2px 8px;align-items:baseline;padding:6px 0;border-top:1px dashed var(--hair);font-size:12px;color:var(--sub)}
+.ab-r b{font-family:var(--num);font-size:15px;color:var(--ink);font-weight:700}
+.ab-k{font-weight:800;color:var(--c);font-family:var(--num)}
+.ab-r small{grid-column:1/-1;font-size:11px}
+.ab-note{font-size:11px;color:var(--sub);margin-top:4px;line-height:1.5}
+.nr{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--sub);font-weight:700;margin-top:8px}
+.nv b{font-family:var(--num);font-size:17px;color:var(--ink)}
+.nb{height:10px;border-radius:5px;background:#EEF1F6;overflow:hidden;margin-top:4px}.nb i{display:block;height:100%;border-radius:5px}
+.ns{font-size:11px;color:var(--sub);margin-top:3px;font-family:var(--num)}
+.dbars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:10px;align-items:end}
+.db{border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.dbb{display:flex;align-items:flex-end;width:100%;height:90px;background:#F3F5FA;border-radius:6px;overflow:hidden}
+.dbb i{display:block;width:100%;background:#9FD9BF;border-radius:6px 6px 0 0}
+.db.on .dbb i{background:#1FA67A}
+.db small{font-family:var(--num);font-size:11px;color:var(--sub);font-weight:600}
+.db.now small{color:var(--ink);font-weight:800;text-decoration:underline}
+.dsel{margin-top:10px;font-size:13px;background:#EDF7F1;border-radius:12px;padding:8px 12px}
+.dsel>b{font-size:15px;margin-right:4px}
+.dsel ul{list-style:none;margin:4px 0 0;padding:0}
+.dsel li{display:flex;justify-content:space-between;padding:2px 0;font-size:12.5px}
+.dsel li b{font-family:var(--num)}
 </style>
 </head>
 <body>
@@ -236,7 +307,7 @@ code{background:#EEF1F6;border-radius:8px;padding:3px 7px;font-size:13px;word-br
 </div>
 <header>
   <div class="hd"><img src="kaidoki-icon-192.png" alt=""><h1>かいどきメモ</h1>
-  <div class="tabs"><button data-t="list" class="on">ウォッチ</button><button data-t="set">設定</button></div></div>
+  <div class="tabs"><button data-t="list" class="on">ウォッチ</button><button data-t="hold">持ち株</button><button data-t="set">設定</button></div></div>
 </header>
 <section class="today"><div class="clock" id="clock"></div><p class="summary" id="sum"></p></section>
 <main id="main"></main>
@@ -264,6 +335,7 @@ try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
 if(!S) S={stocks:SEED,rules:DEFAULT_RULES};
 S.sectors=S.sectors&&S.sectors.length>20?S.sectors:DEFAULT_SECTORS;
 S.hidden=S.hidden||[];
+S.hold=S.hold||[]; S.q=S.q||{}; S.pieBy=S.pieBy||"stock";
 S.stocks.forEach((st,i)=>{st.id=st.id||"s"+i+Date.now();st.done=st.done||[false,false,false];st.code=String(st.code||"").toUpperCase();});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 save();
@@ -285,7 +357,12 @@ const LINKS=c=>{const e=encodeURIComponent(c);return [
   ["評判","みんかぶ",`https://minkabu.jp/stock/${e}`]];};
 const linkRow=c=>`<div class="links">${LINKS(c).map(([w,n,u])=>`<a href="${u}" target="_blank" rel="noopener"><b>${w}</b><small>${n}</small></a>`).join("")}</div>`;
 const TAGS={up:["増えてる","var(--red)"],flat:["横ばい","var(--sub)"],down:["減ってる","var(--green)"]};
-const codesLine=st=>`${st.code} ${st.l1||""} ${st.l2||""} ${st.l3||""}${st.cal?" cal":""} # ${st.name}`.replace(/\s+/g," ");
+const held=c=>S.hold.some(h=>h.code===c);
+const codesLine=st=>`${st.code} ${st.l1||""} ${st.l2||""} ${st.l3||""}${st.cal?" cal":""}${held(st.code)?" hold":""} # ${st.name}`.replace(/\s+/g," ");
+const holdLine=c=>{const h=S.hold.filter(x=>x.code===c);return `${c} hold nowatch${h.some(x=>x.cal)?" cal":""} # ${hName(c)}`;};
+const watchOf=c=>S.stocks.find(x=>x.code===c);
+const repoLineFor=c=>{const w=watchOf(c);return w?codesLine(w):held(c)?holdLine(c):null;};
+const syncCodes=cs=>lines=>{[...new Set(cs)].forEach(c=>{const l=repoLineFor(c);lines=l?upsertLine(c,l)(lines):removeLine(c)(lines);});return lines;};
 let tab="list";
 
 function status(st){
@@ -308,15 +385,15 @@ function mg(st){
 /* ===== 画面 ===== */
 function render(){
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
-  $("#fab").style.display=tab==="list"?"block":"none";
+  $("#fab").style.display=tab==="list"||tab==="hold"?"block":"none";
   const near=S.stocks.filter(x=>{const c=status(x).c;return c==="y"||c==="r";}).length;
   const at=S.autoAt?S.autoAt.slice(5).replace("-","/"):"";
   const stale=S.autoAt?bizDaysSince(S.autoAt.slice(0,10)):0;
   const alerts=(stale>=3?`<span class="alert">⚠ 自動更新が${stale}営業日止まってる。GitHubのActionsを見てな</span>`:"")
     +(S.ghBad?`<span class="alert" onclick="tab='set';render()">⚠ GitHubの鍵が使えへん（タップで作り方）</span>`:"")
     +(S.autoErr&&S.autoErr.length?`<span class="alert" onclick="tab='set';render()">⚠ 前回の取得でエラーあり（タップで詳細）</span>`:"");
-  $("#sum").innerHTML=(tab!=="list"?"":(near?`<b>${near}銘柄</b>がラインに近い`:"ラインに近い銘柄はなし")+(at?`　<span>${at} 更新</span>`:""))+alerts;
-  $("#main").innerHTML=tab==="list"?listView():setView();
+  $("#sum").innerHTML=(tab==="hold"?holdSum():tab!=="list"?"":(near?`<b>${near}銘柄</b>がラインに近い`:"ラインに近い銘柄はなし")+(at?`　<span>${at} 更新</span>`:""))+alerts;
+  $("#main").innerHTML=tab==="list"?listView():tab==="hold"?holdView():setView();
 }
 
 function gauge(st){
@@ -525,6 +602,7 @@ function bigCard(st,s){
     ${earnBlock(st)}${kenriBlock(st)}
     ${gauge(st)}
     <div class="lines">${lines}</div>
+    ${addBuyBlock(st)}
     ${(()=>{const a=lineEval(st);return a.length?`<ul class="finds" style="margin-top:8px">${a.map(([k,t])=>`<li class="${k}"><b></b><span>${esc(t)}</span></li>`).join("")}</ul>`:"";})()}
     ${st.chart?(chartOpen[st.id]?`${chartView(st)}${findList(st)}<button class="more" onclick="delete chartOpen['${st.id}'];render()">チャートを閉じる ▲</button>`
       :`<button class="more" onclick="chartOpen['${st.id}']=1;render()">チャートと所見を見る ▼</button>`):""}
@@ -581,7 +659,8 @@ function setView(){
   </details>
 
   <details class="sec"><summary>バックアップ（機種変更の前に）</summary>
-  <div class="row"><button class="btn" onclick="$('#bk').value=JSON.stringify(S);$('#bk').select()">書き出し</button><button class="btn" onclick="importData()">読み込み</button></div>
+  <div class="row"><button class="btn" onclick="$('#bk').value=JSON.stringify(backupData());$('#bk').select()">書き出し</button><button class="btn" onclick="importData()">読み込み</button></div>
+  <div class="row"><button class="btn" onclick="backupFile()">💾 ファイルに保存</button><label class="btn" style="margin:0;color:var(--ink);font-size:14px">📂 ファイルから戻す<input type="file" accept=".json,application/json" style="display:none" onchange="restoreFile(this)"></label></div>
   <textarea id="bk" placeholder="書き出しを押すとここに出る／読み込む時はここに貼る" style="margin-top:8px;font-size:12px"></textarea>
   <div class="hint">ラインと銘柄は kaidoki-codes.txt にもあるから、スマホが変わってもそこは消えへん。ここで守るのは「理由・崩れ条件・買った印・信用残」や。</div>
   </details></div>`;
@@ -591,7 +670,7 @@ function saveSecs(){
   if(!a.length) return alert("形式が読めへんかった"); S.sectors=a; save(); render();
 }
 function importData(){
-  try{const d=JSON.parse($("#bk").value); if(!d.stocks) throw 0; if(!confirm("今のデータを上書きする？"))return; localStorage.setItem(KEY,JSON.stringify(d)); location.reload();}
+  try{const d=JSON.parse($("#bk").value); if(!d.stocks) throw 0; if(!confirm(`今のデータを上書きする？${d.hold&&d.hold.length?`（持ち株${d.hold.length}件あり）`:""}`))return; d.gh=d.gh||{}; if(!d.gh.token&&S.gh&&S.gh.token) d.gh.token=S.gh.token; localStorage.setItem(KEY,JSON.stringify(d)); location.reload();}
   catch(e){alert("読み込めへんかった");}
 }
 
@@ -692,6 +771,7 @@ function checkSheet(id){
   ${fri?`<div class="warn">今日は金曜日やで（短期で入るならルール違反）</div>`:""}
   ${st.review?`<div class="warn">決算でEPSが変わってる。ラインが古いかもしれへん</div>`:""}
   ${earnBlock(st)}${kenriBlock(st)}
+  ${addBuyBlock(st,true)}
   ${st.chart?`<label>ラインの位置</label><div class="why" style="padding:4px 12px"><ul class="finds" style="margin:0">${lineEval(st).map(([k,t])=>`<li class="${k}"><b></b><span>${esc(t)}</span></li>`).join("")}</ul></div>`:""}
   ${st.chart?`<label>チャートの所見</label><div class="why" style="padding:4px 12px">${findList(st)}</div>`:""}
   <label>買う理由</label><div class="why">${esc(st.why)||"（未入力）"}</div>
@@ -788,7 +868,253 @@ function delStock(id){
   if(!confirm(ghOn()?"消す？（GitHubからも消える）":"消す？（kaidoki-codes.txt に残ってたら、そっちからも消してな）"))return;
   const st=byId(id); if(st.code&&!S.hidden.includes(st.code)) S.hidden.push(st.code);
   S.stocks=S.stocks.filter(x=>x.id!==id);save();closeSheet();render();
-  if(ghOn()&&st.code) ghSync(removeLine(st.code),`${st.name}（${st.code}）を削除`,"GitHubからも消した");
+  if(ghOn()&&st.code) ghSync(syncCodes([st.code]),`${st.name}（${st.code}）をウォッチから削除`,held(st.code)?"ウォッチから外した（持ち株には残ってるで）":"GitHubからも消した");
+}
+
+/* ===== 持ち株（株数・取得単価はスマホの中だけに保存） ===== */
+const TAX=0.20315;
+const PIE_C=["#3A5BFF","#FFB020","#FF6A4D","#1FA67A","#E2366C","#8B6CF0","#2BB5D9","#7FB800","#C08A5B","#A0A8BC"];
+const hName=c=>(S.q[c]&&S.q[c].name)||(watchOf(c)||{}).name||(S.hold.find(h=>h.code===c&&h.name)||{}).name||c;
+const holdById=id=>S.hold.find(h=>h.id===id);
+const signed=(n,u="")=>(n>0?"+":n<0?"−":"±")+yen(Math.abs(Math.round(n)))+u;
+const pc=n=>(n>0?"+":n<0?"−":"±")+Math.abs(n).toFixed(1)+"%";
+const plc=n=>n>0?"up":n<0?"dn":"";
+function hCalc(h){
+  const q=S.q[h.code]||{}, w=watchOf(h.code)||{};
+  const p=+q.price||+w.price||0, n=+h.shares||0, c=+h.cost||0, dv=+q.div||+w.div||0;
+  const val=p?p*n:c*n, cost=c*n, pl=p?val-cost:0;
+  const divA=dv*n, divNet=h.acct==="NISA"?divA:divA*(1-TAX);
+  const day=p&&q.prev?(p/q.prev-1)*100:null;
+  return {q,p,n,c,dv,val,cost,pl,plp:cost&&p?pl/cost*100:0,divA,divNet,yoc:c&&dv?dv/c*100:0,yld:p&&dv?dv/p*100:0,day,dayAmt:day!==null?(p-q.prev)*n:0,
+    sector:q.sector||w.sector||"その他",earn:q.earn||w.earn||"",kenri:q.kenri||w.kenri||"",kenriEst:q.kenriEst};
+}
+function hTotals(){
+  const t={val:0,cost:0,pl:0,divA:0,divNet:0,dayAmt:0,nisa:0,toku:0,priced:true};
+  S.hold.forEach(h=>{const r=hCalc(h);t.val+=r.val;t.cost+=r.cost;t.pl+=r.pl;t.divA+=r.divA;t.divNet+=r.divNet;t.dayAmt+=r.dayAmt;
+    if(h.acct==="NISA")t.nisa+=r.val;else t.toku+=r.val; if(!r.p)t.priced=false;});
+  return t;
+}
+function holdSum(){
+  if(!S.hold.length) return "持ち株はまだ空っぽ";
+  const t=hTotals();
+  return `評価額 <b>${yen(Math.round(t.val))}円</b>　<span class="${plc(t.dayAmt)}">今日 ${signed(t.dayAmt,"円")}</span>`;
+}
+function donut(parts,total){
+  const R=62, C=2*Math.PI*R; let off=0;
+  const segs=parts.map(p=>{const len=C*p.v/total, gap=parts.length>1?Math.min(2.5,len*.3):0;
+    const el=`<circle r="${R}" cx="80" cy="80" fill="none" stroke="${p.col}" stroke-width="26" stroke-dasharray="${Math.max(0,len-gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 80 80)"/>`;
+    off+=len; return el;}).join("");
+  return `<svg viewBox="0 0 160 160" class="pie" role="img" aria-label="構成の円グラフ">${segs}
+    <text x="80" y="74" text-anchor="middle" class="pt">評価額</text><text x="80" y="96" text-anchor="middle" class="pv">${total>=1e6?(total/1e4).toFixed(0)+"万":yen(Math.round(total))}</text></svg>`;
+}
+function pieData(){
+  const m=new Map();
+  S.hold.forEach(h=>{const r=hCalc(h); const k=S.pieBy==="sector"?r.sector:S.pieBy==="acct"?(h.acct==="NISA"?"NISA":"特定口座"):hName(h.code);
+    m.set(k,(m.get(k)||0)+r.val);});
+  let arr=[...m].map(([k,v])=>({k,v})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  if(arr.length>9){const rest=arr.slice(8).reduce((a,b)=>a+b.v,0); arr=arr.slice(0,8).concat([{k:"その他",v:rest}]);}
+  return arr.map((x,i)=>({...x,col:S.pieBy==="acct"?(x.k==="NISA"?"#1FA67A":"#3A5BFF"):(x.k==="その他"&&i===8?PIE_C[9]:PIE_C[i%9])}));
+}
+function holdView(){
+  const bk=backupNag();
+  const tools=`<div class="htools"><button class="calopen" onclick="importSheet()">📸 まとめて入力</button><button class="calopen" onclick="holdSheet()">＋ 1銘柄</button></div>`;
+  if(!S.hold.length) return `<div class="panel" style="text-align:center"><div style="font-size:15px;font-weight:800;margin-bottom:6px">持ってる株を入れよか</div>
+    <div class="hint" style="text-align:left">証券アプリの保有一覧のスクショをClaudeに渡したら、貼り付け用の文字にして返すで。それを「📸 まとめて入力」に貼るだけ。<br>株数や金額はこのスマホの中だけに保存する（GitHubにはコードだけ）。</div>${tools}</div>`;
+  const t=hTotals(), parts=pieData(), total=parts.reduce((a,b)=>a+b.v,0);
+  let h=bk+`<div class="panel hsum">
+    <div class="hs-top"><div><div class="hs-l">評価額</div><div class="hs-v">${yen(Math.round(t.val))}<small>円</small></div></div>
+      <div style="text-align:right"><div class="hs-l">含み損益</div><div class="hs-pl ${plc(t.pl)}">${signed(t.pl,"円")}<small>${t.cost?pc(t.pl/t.cost*100):""}</small></div></div></div>
+    ${t.priced?"":`<div class="hint" style="margin-top:8px">株価がまだ無い銘柄は取得額で数えてる（数分で入るで）</div>`}
+    <div class="hs-grid">
+      <div><span>年間配当（税引前）</span><b>${yen(Math.round(t.divA))}円</b></div>
+      <div><span>手取り（特定は税引後）</span><b>${yen(Math.round(t.divNet))}円</b></div>
+      <div><span>取得額に対する利回り</span><b>${t.cost?(t.divA/t.cost*100).toFixed(2):"—"}%</b></div>
+      <div><span>今日の動き</span><b class="${plc(t.dayAmt)}">${signed(t.dayAmt,"円")}</b></div>
+    </div>
+    <div class="hs-acct"><span class="ac nisa">NISA ${yen(Math.round(t.nisa))}円</span><span class="ac toku">特定 ${yen(Math.round(t.toku))}円</span></div>
+  </div>
+  ${divMonthPanel()}
+  ${nisaPanel()}
+  <div class="panel">
+    <div class="seg">${[["stock","銘柄"],["sector","業種"],["acct","口座"]].map(([k,n])=>`<button class="${S.pieBy===k?"on":""}" onclick="S.pieBy='${k}';save();render()">${n}</button>`).join("")}</div>
+    <div class="piewrap">${donut(parts,total)}
+      <ul class="leg">${parts.map(p=>`<li><i style="background:${p.col}"></i><span>${esc(p.k)}</span><b>${(p.v/total*100).toFixed(1)}%</b></li>`).join("")}</ul></div>
+    ${skewView()}
+  </div>${tools}`;
+  const rows=S.hold.map(x=>({h:x,r:hCalc(x)})).sort((a,b)=>b.r.val-a.r.val);
+  h+=rows.map(({h:x,r})=>{
+    const e=r.earn?Math.round((new Date(r.earn)-new Date(today()))/86400000):-1, k=r.kenri?Math.round((new Date(r.kenri)-new Date(today()))/86400000):-1;
+    const badges=[e>=0&&e<=14?`<span class="sl-earn" style="margin-left:0">📅 決算あと${e}日</span>`:"",k>=0&&k<=30?`<span class="sl-earn" style="margin-left:0;background:#E3F5EA;color:#1C7A55">💰 権利付き最終日あと${k}日${r.kenriEst?"（目安）":""}</span>`:""].filter(Boolean).join("");
+    return `<div class="hrow" onclick="holdSheet('${x.id}')">
+      <div class="hr1"><div style="min-width:0"><span class="nm">${esc(hName(x.code))}</span><span class="cd">${esc(x.code)}</span><span class="ac ${x.acct==="NISA"?"nisa":"toku"}">${x.acct==="NISA"?"NISA":"特定"}</span></div>
+        <div class="hp"><b>${r.p?yen(r.p):"株価待ち"}</b>${r.day!==null?`<small class="${plc(r.day)}">${pc(r.day)}</small>`:""}</div></div>
+      <div class="hr2"><span>${yen(r.n)}株 × ${yen(r.c)}円</span><span class="${plc(r.pl)}">${r.p?`${signed(r.pl,"円")}（${pc(r.plp)}）`:""}</span></div>
+      <div class="hr3"><span>配当 年${yen(Math.round(r.divA))}円${x.acct==="NISA"?"":`（手取り ${yen(Math.round(r.divNet))}円）`}</span><span>取得利回り <b>${r.yoc?r.yoc.toFixed(2)+"%":"—"}</b></span></div>
+      ${badges?`<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${badges}</div>`:""}
+    </div>`;}).join("");
+  return h+`<div class="hint" style="margin-top:14px">株数・取得単価はこのスマホの中だけ。控えは「💾 控えをファイルに保存」で取れる（前回：${S.backupAt?ago(S.backupAt):"まだ"}）。<button class="calbtn" onclick="backupFile()">💾 控えをファイルに保存</button></div>`;
+}
+function holdSheet(id){
+  const isNew=!id, x=isNew?{id:"h"+Date.now(),code:"",shares:"",cost:"",acct:"NISA",cal:!!S.calDefault}:holdById(id);
+  const r=isNew?null:hCalc(x);
+  openSheet(`<h2>${isNew?"持ち株を足す":esc(hName(x.code))}</h2>
+  ${!isNew&&r.p?`<div class="hint">今 ${yen(r.p)}円／評価額 ${yen(Math.round(r.val))}円／<span class="${plc(r.pl)}">${signed(r.pl,"円")}（${pc(r.plp)}）</span><br>配当 1株${yen(r.dv)}円・今の株価で利回り ${r.yld.toFixed(2)}%</div>`:""}
+  <div class="g2"><div><label>コード</label><input id="h_code" value="${esc(x.code)}" autocomplete="off" placeholder="例）5401"></div>
+  <div><label>口座</label><select id="h_acct"><option ${x.acct==="NISA"?"selected":""}>NISA</option><option value="特定" ${x.acct!=="NISA"?"selected":""}>特定口座</option></select></div></div>
+  <div class="g2"><div><label>株数</label><input id="h_sh" type="number" inputmode="numeric" value="${x.shares}"></div>
+  <div><label>取得単価（円）</label><input id="h_cost" type="number" inputmode="decimal" value="${x.cost}"></div></div>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:16px;color:var(--ink);font-size:14px"><input id="h_once" type="checkbox" style="width:20px;height:20px" ${x.once?"checked":""}>配当は年1回（中間配当なし）</label>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--ink);font-size:14px"><input id="h_cal" type="checkbox" style="width:20px;height:20px" ${x.cal?"checked":""}>決算日をGoogleカレンダーに入れる</label>
+  <div class="row"><button class="btn p" onclick="saveHold('${x.id}',${isNew})">保存</button><button class="btn" onclick="closeSheet()">閉じる</button></div>
+  ${isNew||!watchOf(x.code)?"":addBuyBlock(watchOf(x.code),true)}
+  ${isNew?"":`<div class="row"><button class="btn d" onclick="delHold('${x.id}')">売った・消す</button></div>${linkRow(x.code)}`}`);
+}
+function saveHold(id,isNew){
+  const code=$("#h_code").value.trim().toUpperCase();
+  if(!/^[0-9A-Z]{4}$/.test(code)) return alert("コードは4ケタで入れてな");
+  const sh=+$("#h_sh").value, cost=+$("#h_cost").value;
+  if(!sh||!cost) return alert("株数と取得単価を入れてな");
+  const x=isNew?{id}:holdById(id), old=x.code;
+  Object.assign(x,{code,shares:sh,cost,acct:$("#h_acct").value==="NISA"?"NISA":"特定",cal:$("#h_cal").checked,once:$("#h_once").checked});
+  if(isNew) S.hold.push(x);
+  save(); closeSheet(); render();
+  if(ghOn()) ghSync(syncCodes([code,old].filter(Boolean)),`持ち株を${isNew?"追加":"更新"}`,isNew?"足したで（株価は数分で入る）":"保存した");
+}
+function delHold(id){
+  if(!confirm("この持ち株を消す？"))return;
+  const x=holdById(id); S.hold=S.hold.filter(h=>h.id!==id); save(); closeSheet(); render();
+  if(ghOn()) ghSync(syncCodes([x.code]),"持ち株を削除","消したで");
+}
+/* 買い増ししたら平均単価・利回りはどうなる？（ウォッチのライン×持ち株） */
+function addBuyBlock(st,inSheet){
+  const hs=S.hold.filter(h=>h.code===st.code); if(!hs.length) return "";
+  const L=[st.l1,st.l2,st.l3].map(Number); if(!L[0]) return "";
+  S.lot=S.lot||{}; const lot=S.lot[st.code]||100, dv=+st.div||+(S.q[st.code]||{}).div||0;
+  let n=hs.reduce((a,h)=>a+(+h.shares||0),0), c=hs.reduce((a,h)=>a+(+h.shares||0)*(+h.cost||0),0);
+  const avg0=n?c/n:0, rows=[];
+  L.forEach((v,i)=>{ if(!v||st.done[i]) return; n+=lot; c+=v*lot; const a=c/n;
+    rows.push(`<div class="ab-r"><span class="ab-k" style="--c:${LC[i]}">${i+1}回目 ${yen(v)}</span><span>平均 <b>${yen(Math.round(a))}</b>円</span><span>利回り <b>${dv?(dv/a*100).toFixed(2):"—"}</b>%</span><small>資金 ${yen(Math.round(v*lot))}円</small></div>`);});
+  if(!rows.length) return "";
+  const pick=[100,200,300].map(k=>`<button class="${k===lot?"on":""}" onclick="event.stopPropagation();S.lot['${st.code}']=${k};save();render();${inSheet?`this.closest('.sheet')&&(document.querySelector('#sheet .addbuy').outerHTML=addBuyBlock(byId('${st.id}')||watchOf('${st.code}'),true))`:""}">${k}株</button>`).join("");
+  return `<div class="addbuy"><div class="ab-h"><b>🧮 ラインで買い増ししたら</b><div class="seg sm">${pick}</div></div>
+    <div class="ab-now">いま ${yen(n-lot*rows.length)}株・平均 ${yen(Math.round(avg0))}円${dv?`（取得利回り ${(dv/avg0*100).toFixed(2)}%）`:""}</div>
+    ${rows.join("")}<div class="ab-note">1回目から順に${lot}株ずつ足した場合（NISA・特定まとめて）。買った印が付いたラインは入れてへん${nisaYearUsed()!==null?`<br>今年のNISA成長枠の残り：<b>${yen(Math.max(0,NISA_Y-nisaYearUsed()))}円</b>`:""}</div></div>`;
+}
+/* 配当の入る月（目安）：決算月と半年後の権利月から、だいたい3か月後に入る */
+function payMonths(h){
+  const q=S.q[h.code]||{};
+  let m=+q.fyEnd||0;
+  if(!m&&q.kenri) m=+q.kenri.slice(5,7);
+  if(!m) m=3;
+  const pm=x=>(x+2)%12+1;               // 権利月の3か月後
+  return h.once?[pm(m)]:[pm(m),pm((m+5)%12+1)];
+}
+function divMonthPanel(){
+  const mon=Array.from({length:12},()=>({v:0,items:[]}));
+  S.hold.forEach(h=>{const r=hCalc(h); if(!r.divNet) return; const ms=payMonths(h);
+    ms.forEach(m=>{const v=r.divNet/ms.length; mon[m-1].v+=v; mon[m-1].items.push([hName(h.code),v,h.acct]);});});
+  const tot=mon.reduce((a,b)=>a+b.v,0); if(!tot) return "";
+  const now=+today().slice(5,7), max=Math.max(...mon.map(x=>x.v));
+  let sel=S.divSel; if(!sel||!mon[sel-1].v){sel=now; for(let i=0;i<12;i++){const m=(now-1+i)%12+1; if(mon[m-1].v){sel=m;break;}}}
+  const bars=mon.map((x,i)=>`<button class="db ${i+1===sel?"on":""} ${i+1===now?"now":""}" onclick="S.divSel=${i+1};save();render()" aria-label="${i+1}月 ${yen(Math.round(x.v))}円">
+      <span class="dbb"><i style="height:${x.v?Math.max(4,x.v/max*100):0}%"></i></span><small>${i+1}</small></button>`).join("");
+  const it=mon[sel-1].items.sort((a,b)=>b[1]-a[1]);
+  return `<div class="panel">
+    <div class="ab-h"><b>💴 配当が入る月（手取り・目安）</b><span class="ns" style="margin:0">年 ${yen(Math.round(tot))}円・月平均 ${yen(Math.round(tot/12))}円</span></div>
+    <div class="dbars">${bars}</div>
+    <div class="dsel"><b>${sel}月</b> ${yen(Math.round(mon[sel-1].v))}円${it.length?`<ul>${it.map(([n,v,a])=>`<li><span>${esc(n)}${a==="NISA"?'<span class="ac nisa">NISA</span>':""}</span><b>${yen(Math.round(v))}円</b></li>`).join("")}</ul>`:"（入る予定なし）"}</div>
+    <div class="ab-note">決算月から計算した目安（権利月のだいたい3か月後）。年2回は半分ずつで計算してる。年1回の銘柄は、持ち株をタップして「配当は年1回」にチェックしてな</div>
+  </div>`;
+}
+/* NISA成長投資枠：今年の分は証券アプリの数字を入れる。生涯はNISA持ち株の取得額から自動 */
+const NISA_Y=2400000, NISA_L=12000000;
+const nisaYearUsed=()=>{const y=today().slice(0,4); return S.nisaY&&S.nisaY.y===y?+S.nisaY.v||0:null;};
+function nisaBar(used,cap,col){const r=Math.min(1,used/cap);return `<div class="nb"><i style="width:${(r*100).toFixed(1)}%;background:${col}"></i></div>`;}
+function nisaPanel(){
+  const life=S.hold.filter(h=>h.acct==="NISA").reduce((a,h)=>a+(+h.shares||0)*(+h.cost||0),0);
+  const yu=nisaYearUsed();
+  return `<div class="panel nisap">
+    <div class="ab-h"><b>🌱 NISA 成長投資枠</b><button class="calbtn" style="width:auto;margin:0;padding:2px 6px" onclick="nisaEdit()">今年の利用額を入れる</button></div>
+    <div class="nr"><span>今年（${today().slice(0,4)}年）</span>${yu===null?`<span class="nv" style="color:var(--cobalt)" onclick="nisaEdit()">未入力（タップ）</span>`:`<span class="nv">残り <b>${yen(Math.max(0,NISA_Y-yu))}</b>円</span>`}</div>
+    ${yu===null?"":nisaBar(yu,NISA_Y,yu>=NISA_Y?"var(--l2)":"#1FA67A")+`<div class="ns">${yen(yu)} / 240万円</div>`}
+    <div class="nr" style="margin-top:10px"><span>生涯（持ち株のNISA取得額）</span><span class="nv">残り <b>${yen(Math.max(0,NISA_L-life))}</b>円</span></div>
+    ${nisaBar(life,NISA_L,"#3A5BFF")}<div class="ns">${yen(Math.round(life))} / 1,200万円　※売った分の枠は翌年に戻る。つみたて枠は別</div>
+  </div>`;
+}
+function nisaEdit(){
+  const yu=nisaYearUsed();
+  const v=prompt("今年使った成長投資枠（円）\n証券アプリのNISA画面の「今年の利用額」を入れてな",yu===null?"":String(yu));
+  if(v===null) return; const n=+String(v).replace(/[,，円\s]/g,"");
+  if(isNaN(n)||n<0) return alert("数字で入れてな");
+  S.nisaY={y:today().slice(0,4),v:n}; save(); render();
+}
+/* 偏りの警告（目安：1銘柄30%・1業種50%） */
+function skewView(){
+  const tot=S.hold.reduce((a,h)=>a+hCalc(h).val,0); if(!tot||S.hold.length<2) return "";
+  const by=f=>{const m=new Map();S.hold.forEach(h=>{const r=hCalc(h),k=f(h,r);m.set(k,(m.get(k)||0)+r.val);});return [...m].sort((a,b)=>b[1]-a[1]);};
+  const out=[], st=by(h=>hName(h.code)), se=by((h,r)=>r.sector);
+  st.filter(([,v])=>v/tot>0.3).forEach(([k,v])=>out.push(`${esc(k)}が全体の${(v/tot*100).toFixed(0)}%。1銘柄は3割までが目安`));
+  se.filter(([,v])=>v/tot>0.5).forEach(([k,v])=>out.push(`${esc(k)}が全体の${(v/tot*100).toFixed(0)}%。同じ業種は半分までが目安`));
+  return out.length?`<ul class="finds skew">${out.map(t=>`<li class="warn"><b></b><span>${t}</span></li>`).join("")}</ul>`
+    :`<div class="skew ok">✓ 偏りは目安の範囲内（1銘柄3割・1業種5割まで）</div>`;
+}
+/* 控え（バックアップ）：持ち株が変わったか、30日たったら声をかける */
+const holdSig=()=>JSON.stringify(S.hold.map(h=>[h.code,h.shares,h.cost,h.acct]));
+function backupNag(){
+  if(!S.hold.length) return "";
+  const days=S.backupAt?Math.floor((new Date(today())-new Date(S.backupAt))/86400000):null;
+  const changed=S.backupSig!==holdSig();
+  if(days!==null&&days<30&&!changed) return "";
+  const why=days===null?"まだ控えが無い":changed?"前回の控えから持ち株が変わった":`前回の控えから${days}日たった`;
+  return `<div class="bknag"><div><b>💾 控えを取っとこ</b><span>${why}。スマホの履歴を消すと持ち株も消えるで</span></div><button onclick="backupFile()">保存</button></div>`;
+}
+function backupData(){const d=JSON.parse(JSON.stringify(S)); if(d.gh) d.gh.token=""; delete d.q; return d;}   // 鍵は入れない
+function backupFile(){
+  const blob=new Blob([JSON.stringify(backupData())],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`kaidoki-backup-${today().replace(/-/g,"")}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+  S.backupAt=today(); S.backupSig=holdSig(); save(); render();
+  toast("控えを保存した（ダウンロードに入ってるで）。鍵は入れてへん");
+}
+function restoreFile(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  f.text().then(t=>{$("#bk").value=t; importData();}).catch(()=>toast("ファイルが読めへんかった",true));
+}
+/* スクショ → Claudeが作った文字を貼る */
+function parseHold(text){
+  const out=[], bad=[];
+  text.split(/\n/).forEach(raw=>{
+    const line=raw.split("#")[0].replace(/[０-９Ａ-Ｚａ-ｚ．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/(\d)[,，](?=\d{3})/g,"$1").replace(/[，、,\t]/g," ").replace(/[円株]/g," ").trim(); if(!line) return;
+    const nm=(raw.split("#")[1]||"").trim();
+    const t=line.split(/\s+/), code=(t[0]||"").toUpperCase();
+    const nums=t.slice(1).map(v=>+v.replace(/,/g,"")).filter(v=>!isNaN(v)&&v>0);
+    const acct=/nisa|ニーサ|成長|つみたて/i.test(line)?"NISA":"特定";
+    if(!/^[0-9A-Z]{4}$/.test(code)||nums.length<2){bad.push(raw);return;}
+    out.push({code,shares:nums[0],cost:nums[1],acct,name:nm});
+  });
+  return {out,bad};
+}
+function importSheet(){
+  openSheet(`<h2>📸 まとめて入力</h2>
+  <div class="hint">証券アプリの保有一覧のスクショをClaudeに渡して「かいどきメモ用にして」と言えば、この形で返すで。<br>
+  <code>コード 株数 取得単価 口座 # 名前</code><br><code>5401 100 650 NISA # 日本製鉄</code><br><code>1944 100 4980 特定 # きんでん</code></div>
+  <textarea id="imp" style="min-height:170px;font-size:14px" placeholder="ここに貼る"></textarea>
+  <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input id="imp_all" type="checkbox" style="width:20px;height:20px">今の持ち株を全部入れ替える（保有一覧を丸ごと撮った時）</label>
+  <div class="row"><button class="btn p" onclick="doImport()">取り込む</button><button class="btn" onclick="closeSheet()">閉じる</button></div>`);
+}
+function doImport(){
+  const {out,bad}=parseHold($("#imp").value);
+  if(!out.length) return alert("読めた行がなかった。形を確認してな");
+  const all=$("#imp_all").checked;
+  if(!confirm(`${out.length}銘柄を${all?"入れ替える":"取り込む"}？${bad.length?`\n読めんかった行：${bad.length}行`:""}`)) return;
+  const before=S.hold.map(h=>h.code);
+  if(all) S.hold=S.hold.filter(h=>out.some(o=>o.code===h.code&&o.acct===h.acct));
+  out.forEach((o,i)=>{const ex=S.hold.find(h=>h.code===o.code&&h.acct===o.acct);
+    if(ex) Object.assign(ex,{shares:o.shares,cost:o.cost,name:o.name||ex.name});
+    else S.hold.push({id:"h"+Date.now()+i,code:o.code,shares:o.shares,cost:o.cost,acct:o.acct,name:o.name,cal:!!S.calDefault});});
+  save(); closeSheet(); render();
+  if(ghOn()) ghSync(syncCodes(before.concat(out.map(o=>o.code))),"持ち株をまとめて更新",`${out.length}銘柄を取り込んだ（株価は数分で入る）`);
+  else toast(`${out.length}銘柄を取り込んだ`);
 }
 
 /* ===== 自動データ（kaidoki-data.json）を取り込む ===== */
@@ -815,8 +1141,10 @@ async function loadAuto(){
     const r=await fetch("kaidoki-data.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
     const d=await r.json();
     for(const [code,a] of Object.entries(d.stocks||{})){
+      S.q[code]={name:a.name||"",sector:a.sector||"",price:a.price||"",date:a.date||"",prev:a.prev||"",div:a.div||"",earn:a.earn||"",kenri:a.kenri||"",kenriEst:!!a.kenriEst,fyEnd:a.fyEnd||""};
       if(S.hidden.includes(code)) continue;
       let st=S.stocks.find(x=>x.code===code);
+      if(!st&&a.watch===false) continue;
       if(!st){st={id:"a"+code,code,name:a.name||code,sector:a.sector||"その他",price:"",pdate:"",eps:"",div:"",l1:"",l2:"",l3:"",tp:"",why:"",ng:"",done:[false,false,false],isNew:true};S.stocks.push(st);}
       if(a.name&&(!st.name||st.name===code)) st.name=a.name;
       if(a.sector&&(st.isNew||!st.sector||st.sector==="その他")) st.sector=a.sector;
@@ -881,7 +1209,7 @@ function tick(){
 tick(); setInterval(tick,15000);
 
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();});
-$("#fab").onclick=()=>editSheet();
+$("#fab").onclick=()=>tab==="hold"?holdSheet():editSheet();
 render(); loadAuto();
 if("serviceWorker" in navigator) navigator.serviceWorker.register("kaidoki-sw.js").catch(()=>{});
 </script>

@@ -22,11 +22,18 @@ def read_codes(path="kaidoki-codes.txt"):
             except ValueError:
                 break
         out[code] = nums if len(nums) == 3 else []
-        if "cal" in [t.lower() for t in body[1:]]:
+        toks = [t.lower() for t in body[1:]]
+        if "cal" in toks:
             CAL.add(code)
+        if "hold" in toks:
+            HOLD.add(code)
+        if "nowatch" in toks:
+            NOWATCH.add(code)
     return out
 
-CAL = set()   # kaidoki-codes.txt で「cal」を付けた銘柄だけカレンダーに入れる
+CAL = set()      # kaidoki-codes.txt で「cal」を付けた銘柄だけカレンダーに入れる
+HOLD = set()     # 「hold」＝持ってる株（株数や金額はスマホの中だけ。ここはコードだけ）
+NOWATCH = set()  # 「nowatch」＝持ってるだけで、ウォッチには出さない
 
 def load_old():
     try:
@@ -184,6 +191,12 @@ def fetch_quote(code, errors):
                 k, est = kenri_date(info)
                 if k:
                     out["kenri"], out["kenriEst"] = k, est
+            except Exception:
+                pass
+            try:
+                fy = info.get("lastFiscalYearEnd") or info.get("nextFiscalYearEnd")
+                if fy:
+                    out["fyEnd"] = datetime.datetime.fromtimestamp(int(fy), JST).month   # 決算月（配当の月の目安に使う）
             except Exception:
                 pass
     except Exception as e:
@@ -354,6 +367,8 @@ def update(codes, old, master, quotes, errors, send=notify):
         d.update(quotes.get(code, {}))
         d["lines"] = lines
         d["cal"] = code in CAL
+        d["hold"] = code in HOLD
+        d["watch"] = code not in NOWATCH
         name = d.get("name", code)
         # ラインが変わったら、その時のEPSを「基準EPS」として覚える
         if lines and (d.get("lineSet") != lines or not d.get("lineEps")):
@@ -422,19 +437,85 @@ def extra_alerts(stocks, old, state, errors, now=None, send=notify):
                 d["earnNote"] = e + "post"
     # ③ 引け後のまとめ（平日1日1回）
     if after_close and today.weekday() < 5 and state.get("summary") != tstr:
-        rows, soon = [], []
+        rows, soon, held = [], [], []
         for code, d in stocks.items():
             p, L = d.get("price"), d.get("lines") or []
             if not p or d.get("date") != tstr:
                 continue
             day = f"（{(p / d['prev'] - 1) * 100:+.1f}%）" if d.get("prev") else ""
-            dist = f" 1回目まで{(p / L[0] - 1) * 100:.1f}%" if L and p > L[0] else (" ライン到達中" if L else "")
-            rows.append(f"{d.get('name', code)} {p:,.0f}{day}{dist}")
             if d.get("earn") == tomorrow:
                 soon.append(d.get("name", code))
-        if rows:
-            send("🐥 今日のまとめ", "\n".join(rows) + ("\n📅 明日決算：" + "・".join(soon) if soon else ""), errors)
+            if d.get("hold"):
+                held.append(f"{d.get('name', code)} {p:,.0f}{day}")
+            if d.get("watch") is False:
+                continue
+            dist = f" 1回目まで{(p / L[0] - 1) * 100:.1f}%" if L and p > L[0] else (" ライン到達中" if L else "")
+            rows.append(f"{d.get('name', code)} {p:,.0f}{day}{dist}")
+        if rows or held:
+            body = "\n".join(rows)
+            if held:
+                body += ("\n" if body else "") + "【持ち株】\n" + "\n".join(held)
+            send("🐥 今日のまとめ", body + ("\n📅 明日決算：" + "・".join(soon) if soon else ""), errors)
             state["summary"] = tstr
+
+# ===== 適時開示（TDnet）：決算短信・業績や配当の修正などが出たら通知 =====
+TD_KEYS = [("決算短信", "📄"), ("業績予想", "📈"), ("配当予想", "💰"), ("剰余金の配当", "💰"), ("株式分割", "✂️"),
+           ("自己株式の取得", "🔁"), ("特別損失", "⚠️"), ("株主優待", "🎁")]
+TD_BASE = "https://www.release.tdnet.info/inbs/"
+
+def tdnet_rows(day):
+    """その日の開示一覧（コード, 時刻, 表題, PDFのURL）。ページが無くなるまで読む"""
+    out = []
+    for page in range(1, 31):
+        r = requests.get(f"{TD_BASE}I_list_{page:03d}_{day.strftime('%Y%m%d')}.html", timeout=20,
+                         headers={"User-Agent": "Mozilla/5.0 kaidoki"})
+        if r.status_code != 200:
+            break
+        html, n = r.content.decode("utf-8", "ignore"), 0
+        for row in html.split("<tr")[1:]:
+            m = re.search(r'kjCode[^>]*>\s*([0-9A-Z]{4})[0-9A-Z]?\s*<', row)
+            t = re.search(r'kjTitle[^>]*>.*?<a href="([^"]+)"[^>]*>(.*?)</a>', row, re.S)
+            if not m or not t:
+                continue
+            n += 1
+            tm = re.search(r'kjTime[^>]*>\s*([0-9:]+)', row)
+            title = re.sub(r"<[^>]+>", "", t.group(2))
+            title = title.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').strip()
+            out.append((m.group(1), tm.group(1) if tm else "", title, TD_BASE + t.group(1)))
+        if n == 0:
+            break
+    return out
+
+def tdnet_alerts(stocks, state, errors, now=None, send=notify, rows_for=tdnet_rows):
+    now = now or datetime.datetime.now(JST)
+    today = now.date()
+    days = [today]
+    if state.get("tdnetPrev") != today.isoformat():      # その日の最初の1回だけ、前日の夜の開示も見る
+        days.insert(0, today - datetime.timedelta(days=1))
+    keep = {today.isoformat(), (today - datetime.timedelta(days=1)).isoformat()}
+    seen = {k: v for k, v in (state.get("tdnet") or {}).items() if k in keep}
+    first = not seen and "tdnet" not in state             # 初めて動く時は、今までの分を通知しない（一気に来るのを防ぐ）
+    for day in days:
+        try:
+            rows = rows_for(day)
+        except Exception as e:
+            errors.append(f"適時開示 {day}: {e}")
+            continue
+        got = seen.setdefault(day.isoformat(), [])
+        for code, tm, title, url in rows:
+            d = stocks.get(code)
+            if not d:
+                continue
+            icon = next((ic for k, ic in TD_KEYS if k in title), None)
+            if not icon or url in got:
+                continue
+            got.append(url)
+            if first:
+                continue
+            tag = "【持ち株】" if d.get("hold") else ""
+            send(f"{icon} {tag}{d.get('name', code)} の開示", f"{tm} {title}\n{url}", errors)
+    state["tdnet"] = seen
+    state["tdnetPrev"] = today.isoformat()
 
 # ===== 決算日カレンダー（Googleカレンダーなどで購読する .ics） =====
 def write_ics(stocks, path="kaidoki-earnings.ics"):
@@ -496,6 +577,10 @@ def main():
         extra_alerts(stocks, old, state, errors)
     except Exception as e:
         errors.append(f"おまけ通知: {e}")
+    try:
+        tdnet_alerts(stocks, state, errors)
+    except Exception as e:
+        errors.append(f"適時開示: {e}")
     try:
         write_ics(stocks)
     except Exception as e:
