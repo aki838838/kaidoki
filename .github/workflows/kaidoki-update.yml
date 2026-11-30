@@ -24,5 +24,5 @@ jobs:
       - run: |
           git config user.name "kaidoki-bot"
           git config user.email "kaidoki-bot@users.noreply.github.com"
-          git add kaidoki-data.json
+          git add kaidoki-data.json kaidoki-earnings.ics
           git diff --cached --quiet || (git commit -m "株価更新" && git pull --rebase && git push)
