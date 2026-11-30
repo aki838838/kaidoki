@@ -22,7 +22,11 @@ def read_codes(path="kaidoki-codes.txt"):
             except ValueError:
                 break
         out[code] = nums if len(nums) == 3 else []
+        if "cal" in [t.lower() for t in body[1:]]:
+            CAL.add(code)
     return out
+
+CAL = set()   # kaidoki-codes.txt で「cal」を付けた銘柄だけカレンダーに入れる
 
 def load_old():
     try:
@@ -82,6 +86,44 @@ def jpx_master(errors):
         errors.append(f"JPX一覧: {e}")
         return {}
 
+# ===== 権利付き最終日 =====
+JP_HOLI = {"2026-01-01","2026-01-02","2026-01-12","2026-02-11","2026-02-23","2026-03-20","2026-04-29","2026-05-04","2026-05-05",
+           "2026-05-06","2026-07-20","2026-08-11","2026-09-21","2026-09-22","2026-09-23","2026-10-12","2026-11-03","2026-11-23",
+           "2026-12-31","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04",
+           "2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23","2027-12-31"}
+
+def is_biz(d):
+    return d.weekday() < 5 and d.isoformat() not in JP_HOLI
+
+def biz_back(d, n):
+    """d から n 営業日さかのぼる（d が休みなら直前の営業日を0日目とする）"""
+    while not is_biz(d):
+        d -= datetime.timedelta(days=1)
+    while n > 0:
+        d -= datetime.timedelta(days=1)
+        if is_biz(d):
+            n -= 1
+    return d
+
+def kenri_date(info, today=None):
+    """次の権利付き最終日。Yahooの権利落ち日が先にあればその前営業日、無ければ決算月と半年後の月末から計算（目安）"""
+    today = today or datetime.datetime.now(JST).date()
+    ex = info.get("exDividendDate")
+    if ex:
+        exd = datetime.datetime.fromtimestamp(int(ex), JST).date()
+        if exd > today:
+            return biz_back(exd, 1).isoformat(), False
+    fy = info.get("lastFiscalYearEnd") or info.get("nextFiscalYearEnd")
+    m = datetime.datetime.fromtimestamp(int(fy), JST).month if fy else 3
+    cands = []
+    for y in (today.year, today.year + 1):
+        for mm in (m, (m + 5) % 12 + 1):
+            last = (datetime.date(y + (mm == 12), mm % 12 + 1, 1) - datetime.timedelta(days=1))
+            k = biz_back(last, 2)          # 権利確定日（月末の営業日）の2営業日前
+            if k >= today:
+                cands.append(k)
+    return (min(cands).isoformat(), True) if cands else (None, True)
+
 def fetch_quote(code, errors):
     """終値・EPS・配当（Yahoo）。取れなかった項目は入れない"""
     out = {}
@@ -138,6 +180,12 @@ def fetch_quote(code, errors):
         div = num(info.get("dividendRate")) or num(info.get("trailingAnnualDividendRate"))
         if div:
             out["div"] = div
+            try:
+                k, est = kenri_date(info)
+                if k:
+                    out["kenri"], out["kenriEst"] = k, est
+            except Exception:
+                pass
     except Exception as e:
         errors.append(f"{code}: {e}")
     if not out.get("price"):
@@ -305,6 +353,7 @@ def update(codes, old, master, quotes, errors, send=notify):
             d.update(master[code])
         d.update(quotes.get(code, {}))
         d["lines"] = lines
+        d["cal"] = code in CAL
         name = d.get("name", code)
         # ラインが変わったら、その時のEPSを「基準EPS」として覚える
         if lines and (d.get("lineSet") != lines or not d.get("lineEps")):
@@ -335,21 +384,123 @@ def update(codes, old, master, quotes, errors, send=notify):
         stocks[code] = d
     return stocks
 
+# ===== おまけの通知（急変・決算・引け後まとめ） =====
+def next_bizday(d):
+    d = d + datetime.timedelta(days=1)
+    while d.weekday() >= 5:
+        d += datetime.timedelta(days=1)
+    return d
+
+def extra_alerts(stocks, old, state, errors, now=None, send=notify):
+    now = now or datetime.datetime.now(JST)
+    today = now.date(); tstr = today.isoformat()
+    hm = now.hour * 60 + now.minute
+    after_close = hm >= 15 * 60 + 35
+    tomorrow = next_bizday(today).isoformat()
+    for code, d in stocks.items():
+        name, p = d.get("name", code), d.get("price")
+        if not p:
+            continue
+        # ① 急変：前回の取得から±5%以上（同じ日のうち、同じ向きは1回だけ）
+        prevp = (old.get(code) or {}).get("price")
+        if prevp and d.get("date") == tstr and (old.get(code) or {}).get("date") == tstr:
+            ch = (p / prevp - 1) * 100
+            if abs(ch) >= 5:
+                key = f"{tstr}{'+' if ch > 0 else '-'}"
+                if d.get("spike") != key:
+                    day = f"（前日比 {(p / d['prev'] - 1) * 100:+.1f}%）" if d.get("prev") else ""
+                    send(f"⚡ {name} {p:,.0f}円 {ch:+.1f}%", f"前回の取得から急に{'上がった' if ch > 0 else '下がった'}{day}。ニュースを確認してな", errors)
+                    d["spike"] = key
+        # ② 決算の前日（引け後）と当日（引け後）
+        e = d.get("earn")
+        if e and after_close:
+            if e == tomorrow and d.get("earnNote") != e + "pre":
+                send(f"📅 明日 {name} の決算", f"明日（{e[5:].replace('-', '/')}）決算発表。またぐかどうか考えといてな", errors)
+                d["earnNote"] = e + "pre"
+            elif e == tstr and d.get("earnNote") != e + "post":
+                send(f"📅 今日 {name} の決算", "決算が出たはず。中身を見て、ラインと理由を見直してな", errors)
+                d["earnNote"] = e + "post"
+    # ③ 引け後のまとめ（平日1日1回）
+    if after_close and today.weekday() < 5 and state.get("summary") != tstr:
+        rows, soon = [], []
+        for code, d in stocks.items():
+            p, L = d.get("price"), d.get("lines") or []
+            if not p or d.get("date") != tstr:
+                continue
+            day = f"（{(p / d['prev'] - 1) * 100:+.1f}%）" if d.get("prev") else ""
+            dist = f" 1回目まで{(p / L[0] - 1) * 100:.1f}%" if L and p > L[0] else (" ライン到達中" if L else "")
+            rows.append(f"{d.get('name', code)} {p:,.0f}{day}{dist}")
+            if d.get("earn") == tomorrow:
+                soon.append(d.get("name", code))
+        if rows:
+            send("🐥 今日のまとめ", "\n".join(rows) + ("\n📅 明日決算：" + "・".join(soon) if soon else ""), errors)
+            state["summary"] = tstr
+
+# ===== 決算日カレンダー（Googleカレンダーなどで購読する .ics） =====
+def write_ics(stocks, path="kaidoki-earnings.ics"):
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    def esc(t):
+        return str(t).replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
+    L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//kaidoki//JP", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+         "X-WR-CALNAME:かいどきメモ 決算日", "X-WR-TIMEZONE:Asia/Tokyo", "REFRESH-INTERVAL;VALUE=DURATION:PT6H"]
+    for code, d in sorted(stocks.items()):
+        e = d.get("earn")
+        if not e or not d.get("cal"):
+            continue
+        try:
+            day = datetime.date.fromisoformat(e)
+        except ValueError:
+            continue
+        name = d.get("name", code)
+        repo = os.environ.get("GITHUB_REPOSITORY", "aki838838/kaidoki")
+        app = f"https://{repo.split('/')[0]}.github.io/{repo.split('/')[1]}/kaidoki.html"
+        ln = d.get("lines") or []
+        info = []
+        if ln:
+            info.append(f"買いライン：1回目 {ln[0]:,.0f}円／2回目 {ln[1]:,.0f}円／3回目 {ln[2]:,.0f}円")
+        if d.get("price"):
+            info.append(f"株価：{d['price']:,.0f}円（{d.get('date', '')[5:].replace('-', '/')}時点）")
+        info += [f"かいどきメモで開く：{app}", "日付はYahooの予定で、変わることがあるで。"]
+        L += ["BEGIN:VEVENT", f"UID:kaidoki-{code}-{e}@kaidoki", f"DTSTAMP:{stamp}",
+              f"DTSTART;VALUE=DATE:{day.strftime('%Y%m%d')}",
+              f"DTEND;VALUE=DATE:{(day + datetime.timedelta(days=1)).strftime('%Y%m%d')}",
+              f"SUMMARY:{esc('📅 ' + name + '（' + code + '）決算')}",
+              f"DESCRIPTION:{esc(chr(10).join(info))}", f"URL:{app}",
+              "TRANSP:TRANSPARENT", "END:VEVENT"]
+    L.append("END:VCALENDAR")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write("\r\n".join(L) + "\r\n")
+
 def main():
     errors = []
     codes = read_codes()
-    old = load_old().get("stocks", {})
+    olddata = load_old()
+    old = olddata.get("stocks", {})
+    state = olddata.get("state", {})
     master = jpx_master(errors)
     quotes = {c: fetch_quote(c, errors) for c in codes}
     for c in codes:
         try:
-            ch = analyze(fetch_daily(c), quotes[c].get("price"))
+            rows = fetch_daily(c)
+            pdate = quotes[c].get("date")
+            prev = [r["c"] for r in rows if datetime.datetime.fromtimestamp(r["t"], JST).strftime("%Y-%m-%d") < (pdate or "9")]
+            if prev:
+                quotes[c]["prev"] = round(prev[-1], 2)
+            ch = analyze(rows, quotes[c].get("price"))
             if ch:
                 quotes[c]["chart"] = ch
         except Exception as e:
             errors.append(f"{c}: チャート取得 {e}")
     stocks = update(codes, old, master, quotes, errors)
-    out = {"updated": datetime.datetime.now(JST).strftime("%Y-%m-%d %H:%M"), "stocks": stocks, "errors": errors}
+    try:
+        extra_alerts(stocks, old, state, errors)
+    except Exception as e:
+        errors.append(f"おまけ通知: {e}")
+    try:
+        write_ics(stocks)
+    except Exception as e:
+        errors.append(f"カレンダー: {e}")
+    out = {"updated": datetime.datetime.now(JST).strftime("%Y-%m-%d %H:%M"), "stocks": stocks, "state": state, "errors": errors}
     with open("kaidoki-data.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     print(json.dumps(out, ensure_ascii=False, indent=1))
