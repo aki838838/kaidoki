@@ -886,7 +886,7 @@ function hCalc(h){
   const divA=dv*n, divNet=h.acct==="NISA"?divA:divA*(1-TAX);
   const day=p&&q.prev?(p/q.prev-1)*100:null;
   return {q,p,n,c,dv,val,cost,pl,plp:cost&&p?pl/cost*100:0,divA,divNet,yoc:c&&dv?dv/c*100:0,yld:p&&dv?dv/p*100:0,day,dayAmt:day!==null?(p-q.prev)*n:0,
-    sector:q.sector||w.sector||"その他",earn:q.earn||w.earn||"",kenri:q.kenri||w.kenri||"",kenriEst:q.kenriEst};
+    sector:q.sector||(w.sector&&w.sector!=="その他"?w.sector:"")||"",earn:q.earn||w.earn||"",kenri:q.kenri||w.kenri||"",kenriEst:q.kenriEst};
 }
 function hTotals(){
   const t={val:0,cost:0,pl:0,divA:0,divNet:0,dayAmt:0,nisa:0,toku:0,priced:true};
@@ -909,7 +909,7 @@ function donut(parts,total){
 }
 function pieData(){
   const m=new Map();
-  S.hold.forEach(h=>{const r=hCalc(h); const k=S.pieBy==="sector"?r.sector:S.pieBy==="acct"?(h.acct==="NISA"?"NISA":"特定口座"):hName(h.code);
+  S.hold.forEach(h=>{const r=hCalc(h); const k=S.pieBy==="sector"?(r.sector||"業種は取得中"):S.pieBy==="acct"?(h.acct==="NISA"?"NISA":"特定口座"):hName(h.code);
     m.set(k,(m.get(k)||0)+r.val);});
   let arr=[...m].map(([k,v])=>({k,v})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
   if(arr.length>9){const rest=arr.slice(8).reduce((a,b)=>a+b.v,0); arr=arr.slice(0,8).concat([{k:"その他",v:rest}]);}
@@ -978,7 +978,7 @@ function saveHold(id,isNew){
   Object.assign(x,{code,shares:sh,cost,acct:$("#h_acct").value==="NISA"?"NISA":"特定",cal:$("#h_cal").checked,once:$("#h_once").checked});
   if(isNew) S.hold.push(x);
   save(); closeSheet(); render();
-  if(ghOn()) ghSync(syncCodes([code,old].filter(Boolean)),`持ち株を${isNew?"追加":"更新"}`,isNew?"足したで（株価は数分で入る）":"保存した");
+  if(ghOn()){ghSync(syncCodes([code,old].filter(Boolean)),`持ち株を${isNew?"追加":"更新"}`,isNew?"足したで（株価は数分で入る）":"保存した"); if(isNew) laterLoad();}
 }
 function delHold(id){
   if(!confirm("この持ち株を消す？"))return;
@@ -1054,7 +1054,7 @@ function skewView(){
   const by=f=>{const m=new Map();S.hold.forEach(h=>{const r=hCalc(h),k=f(h,r);m.set(k,(m.get(k)||0)+r.val);});return [...m].sort((a,b)=>b[1]-a[1]);};
   const out=[], st=by(h=>hName(h.code)), se=by((h,r)=>r.sector);
   st.filter(([,v])=>v/tot>0.3).forEach(([k,v])=>out.push(`${esc(k)}が全体の${(v/tot*100).toFixed(0)}%。1銘柄は3割までが目安`));
-  se.filter(([,v])=>v/tot>0.5).forEach(([k,v])=>out.push(`${esc(k)}が全体の${(v/tot*100).toFixed(0)}%。同じ業種は半分までが目安`));
+  se.filter(([k,v])=>k&&k!=="その他"&&v/tot>0.5).forEach(([k,v])=>out.push(`${esc(k)}が全体の${(v/tot*100).toFixed(0)}%。同じ業種は半分までが目安`));
   return out.length?`<ul class="finds skew">${out.map(t=>`<li class="warn"><b></b><span>${t}</span></li>`).join("")}</ul>`
     :`<div class="skew ok">✓ 偏りは目安の範囲内（1銘柄3割・1業種5割まで）</div>`;
 }
@@ -1080,6 +1080,7 @@ function restoreFile(inp){
   const f=inp.files&&inp.files[0]; if(!f) return;
   f.text().then(t=>{$("#bk").value=t; importData();}).catch(()=>toast("ファイルが読めへんかった",true));
 }
+function laterLoad(){[180000,300000,480000].forEach(t=>setTimeout(loadAuto,t));}   // 取得が終わる頃に読み直す
 /* スクショ → Claudeが作った文字を貼る */
 function parseHold(text){
   const out=[], bad=[];
@@ -1113,7 +1114,7 @@ function doImport(){
     if(ex) Object.assign(ex,{shares:o.shares,cost:o.cost,name:o.name||ex.name});
     else S.hold.push({id:"h"+Date.now()+i,code:o.code,shares:o.shares,cost:o.cost,acct:o.acct,name:o.name,cal:!!S.calDefault});});
   save(); closeSheet(); render();
-  if(ghOn()) ghSync(syncCodes(before.concat(out.map(o=>o.code))),"持ち株をまとめて更新",`${out.length}銘柄を取り込んだ（株価は数分で入る）`);
+  if(ghOn()){ghSync(syncCodes(before.concat(out.map(o=>o.code))),"持ち株をまとめて更新",`${out.length}銘柄を取り込んだ（株価・業種は数分で入る）`); laterLoad();}
   else toast(`${out.length}銘柄を取り込んだ`);
 }
 
