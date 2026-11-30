@@ -6,7 +6,7 @@
 5401 664 630 596 hold # 日本製鉄
 2138 452 429 296 # クルーズ
 2337 hold nowatch # いちご
-2914 hold # 2914
+2914 5610 5270 5040 hold # 日本たばこ産業
 4063 hold nowatch # 信越化
 4956 hold nowatch # コニシ
 5020 hold nowatch # ENEOS
