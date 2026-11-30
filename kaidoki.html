@@ -139,6 +139,11 @@ main{padding:6px 16px}
 .more{display:block;width:100%;margin-top:12px;border:none;background:#F3F5FA;border-radius:14px;padding:10px;font-size:13px;font-weight:800;color:var(--cobalt)}
 .slim .dist{white-space:nowrap}
 .sl-earn{white-space:nowrap;font-size:11px;font-weight:800;color:#B86E00;background:#FFF1D6;border-radius:8px;padding:1px 7px;margin-left:6px}
+.memo{margin-top:12px;background:#FFF8E6;border:2px dashed #F2C76B;border-radius:14px;padding:9px 12px;font-size:13.5px;line-height:1.6;cursor:pointer}
+.memo span{white-space:pre-wrap}
+.memo b{display:block;font-size:11.5px;color:#B86E00;margin-bottom:2px}
+.memo.blank{background:#F3F5FA;border-color:#C9D1E6;color:var(--cobalt);font-weight:800;text-align:center}
+.slim.y{border-color:#FFA51F;border-style:solid}.slim.r{border-color:var(--l2);border-style:solid}
 .chart{margin:14px 0 2px;background:#F7F8FC;border-radius:16px;padding:8px 6px 4px}
 .chart svg{width:100%;height:auto;display:block}
 .chart .cap{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:var(--sub);padding:2px 6px 4px}
@@ -316,16 +321,17 @@ function listView(){
   let h=`<details class="rules"><summary>じぶんルールを見る</summary><div>${esc(S.rules)}</div></details>`;
   if(!S.stocks.length) return h+`<div class="empty">右下の＋か kaidoki-codes.txt から銘柄を足してな</div>`;
   const arr=S.stocks.map(st=>({st,s:status(st)})).sort((a,b)=>a.s.k-b.s.k);
-  const isBig=({st,s})=>s.c||st.review||(st.isNew&&!st.why)||expanded[st.id];
+  S.collapsed=S.collapsed||{};
+  const isBig=({st,s})=>!S.collapsed[st.id]&&(s.c||st.review||(st.isNew&&!st.why)||expanded[st.id]);
   const big=arr.filter(isBig), far=arr.filter(x=>!isBig(x));
   for(const {st,s} of big) h+=bigCard(st,s);
-  if(far.length){
-    h+=`<div class="far-h">まだ遠い銘柄</div>`;
-    for(const {st,s} of far) h+=`<div class="slim" onclick="expanded['${st.id}']=1;render()">
+  const slimRow=({st,s})=>`<div class="slim ${s.c}" onclick="delete S.collapsed['${st.id}'];expanded['${st.id}']=1;save();render()">
       <div style="min-width:0"><span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>${(()=>{const e=earnInfo(st);return e&&e.d>=0&&e.d<=14?`<div style="margin-top:3px"><span class="sl-earn" style="margin-left:0">📅 決算あと${e.d}日</span></div>`:"";})()}</div>
       <div style="margin-left:auto">${spark(st)}</div>
       <div class="dist" style="margin-left:0"><b>${yen(st.price)}</b>${s.t}</div></div>`;
-  }
+  const nearF=far.filter(x=>x.s.c==="y"||x.s.c==="r"||x.s.c==="tp"), farF=far.filter(x=>!nearF.includes(x));
+  if(nearF.length){h+=`<div class="far-h">ラインに近い（畳んだ銘柄）</div>`; nearF.forEach(x=>h+=slimRow(x));}
+  if(farF.length){h+=`<div class="far-h">まだ遠い銘柄</div>`; farF.forEach(x=>h+=slimRow(x));}
   return h;
 }
 /* ===== チャート ===== */
@@ -437,7 +443,7 @@ function bigCard(st,s){
   const p=+st.price, m=mg(st), near=s.c==="y"||s.c==="r";
   const per=st.eps&&p?(p/st.eps).toFixed(1):"—", yld=st.div&&p?(st.div/p*100).toFixed(2):"—";
   const flags=[
-    st.isNew&&!st.why?`<span class="flag n">新しく追加。編集で買う理由を書いてな</span>`:"",
+
     st.review?`<span class="flag w">決算でEPSが変わった。ラインを見直して</span>`:"",
     st.oddLines?`<span class="flag w">仮のラインが株価とかけ離れてる。編集で直してな</span>`:"",
     m&&m.fresh&&m.v==="up"?`<span class="flag w">信用買い残が増加中</span>`:""
@@ -453,6 +459,7 @@ function bigCard(st,s){
       <div><a class="px" href="${yahoo(st.code)}" target="_blank" rel="noopener">${yen(st.price)}<span>円</span></a>
         <div class="pd">${st.pdate?(st.pdate===today()&&st.asof?esc(st.asof)+"時点":esc(st.pdate.slice(5).replace("-","/"))+" "+ago(st.pdate)):""}</div></div>
     </div>
+    <div class="memo ${st.why?"":"blank"}" onclick="memoSheet('${st.id}')">${st.why?`<b>💬 なんで買いたいか</b><span>${esc(st.why)}</span>`:"💬 なんで買いたいか、メモする"}</div>
     <div class="state ${s.c}">${s.t}</div>
     ${flags?`<div class="flags">${flags}</div>`:""}
     ${earnBlock(st)}
@@ -466,7 +473,7 @@ function bigCard(st,s){
     <div class="row">
       <button class="btn ${near?"p":""}" onclick="checkSheet('${st.id}')">買う前の確認</button>
       <button class="btn" onclick="editSheet('${st.id}')">編集</button>
-      ${expanded[st.id]&&!s.c?`<button class="btn" style="flex:.5" onclick="delete expanded['${st.id}'];render()">畳む</button>`:""}
+      <button class="btn" style="flex:.45" onclick="S.collapsed['${st.id}']=1;delete expanded['${st.id}'];save();render()">畳む</button>
     </div>
   </div>`;
 }
@@ -549,6 +556,31 @@ async function ghCodes(change,msg){
 const lineCode=l=>(l.split("#")[0].trim().split(/\s+/)[0]||"").toUpperCase();
 const upsertLine=(code,line)=>lines=>{const i=lines.findIndex(l=>lineCode(l)===code);if(i>=0)lines[i]=line;else lines.push(line);return lines;};
 const removeLine=code=>lines=>lines.filter(l=>lineCode(l)!==code);
+async function ghPing(){              // アプリを開いた時、株価が古ければ取得を走らせる
+  const url=`https://api.github.com/repos/${S.gh.owner}/${S.gh.repo}/contents/kaidoki-ping.txt`;
+  const H={Authorization:"Bearer "+S.gh.token,Accept:"application/vnd.github+json"};
+  let sha; try{const g=await fetch(url,{headers:H,cache:"no-store"}); if(g.ok) sha=(await g.json()).sha;}catch(e){}
+  const body={message:"株価を取りに行く",content:b64e(new Date().toISOString()+"\n")}; if(sha) body.sha=sha;
+  const r=await fetch(url,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  return r.ok;
+}
+function staleData(){
+  if(!S.autoAt) return true;
+  const now=new Date(Date.now()+9*3600000), upd=new Date(S.autoAt.replace(" ","T")+":00Z");
+  const m=now.getUTCHours()*60+now.getUTCMinutes();
+  // 一番最近の「あるべき更新時刻」
+  let exp=new Date(now); const setT=(d,h,mi)=>{d.setUTCHours(h,mi,0,0);return d;};
+  if(isOpenDay(now)&&m>=545){ exp=m<=930?new Date(now-40*60000):setT(new Date(now),15,30); }
+  else { do{exp.setUTCDate(exp.getUTCDate()-1);}while(!isOpenDay(exp)); setT(exp,15,30); }
+  return upd<exp;
+}
+async function autoRefresh(){
+  if(!ghOn()||!staleData()) return;
+  if(S.lastPing&&Date.now()-S.lastPing<10*60000) return;
+  S.lastPing=Date.now(); save();
+  try{ if(await ghPing()){ toast("株価が古かったから取りに行かせたで（2〜3分で反映）"); setTimeout(loadAuto,150000); setTimeout(loadAuto,240000);} }catch(e){}
+}
+
 async function ghSync(fn,msg,okText){
   if(!ghOn()) return;
   toast("GitHubに保存中…");
@@ -574,6 +606,16 @@ function openSheet(h){$("#sheet").innerHTML=h;$("#ov").classList.add("on");}
 function closeSheet(){$("#ov").classList.remove("on");}
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeSheet();});
 
+function memoSheet(id){
+  const st=byId(id);
+  openSheet(`<h2>${esc(st.name)}：なんで買いたいか</h2>
+  <textarea id="m_why" style="min-height:140px" placeholder="例）配当が高い／受注残が積み上がってる／分割後で買いやすい">${esc(st.why)}</textarea>
+  <label>この時は買わない（任意）</label>
+  <textarea id="m_ng" placeholder="例）下方修正／減配">${esc(st.ng)}</textarea>
+  <div class="row" style="margin-top:14px"><button class="btn" onclick="closeSheet()">やめる</button>
+  <button class="btn p" onclick="(()=>{const s=byId('${id}');s.why=$('#m_why').value;s.ng=$('#m_ng').value;s.isNew=false;save();closeSheet();render();toast('メモした')})()">保存</button></div>`);
+  setTimeout(()=>$("#m_why").focus(),80);
+}
 function toggleDone(id,i){
   const st=byId(id); st.done[i]=!st.done[i]; save(); render();
 }
@@ -728,7 +770,7 @@ async function loadAuto(){
       st.oddLines=odd&&mine&&!st.manualLines;
       st.review=!!a.review;
     }
-    S.autoAt=d.updated; S.autoErr=d.errors||[]; save(); render();
+    S.autoAt=d.updated; S.autoErr=d.errors||[]; save(); render(); autoRefresh();
     if(pushQ.length){const q=pushQ.splice(0);ghSync(lines=>{q.forEach(st=>lines=upsertLine(st.code,codesLine(st))(lines));return lines;},"仮のラインを登録","仮のラインをGitHubに登録した（通知の対象になったで）");}
   }catch(e){}
 }
