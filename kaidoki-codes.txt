@@ -22,3 +22,4 @@
 9142 hold nowatch # JR九州
 9304 hold nowatch # 渋沢倉
 9432 hold nowatch # NTT
+2915 # 2915
