@@ -3,5 +3,22 @@
 1959 7200 6850 6600 # クラフティア
 1944 5330 5030 4800 # きんでん
 1942 4200 3900 3600 # 関電工
-5401 # 5401
+5401 664 630 596 hold # 日本製鉄
 2138 452 429 296 # クルーズ
+2337 hold nowatch # いちご
+2914 hold nowatch # JT
+4063 hold nowatch # 信越化
+4956 hold nowatch # コニシ
+5020 hold nowatch # ENEOS
+5602 hold nowatch # 栗本鐵
+5711 hold nowatch # 三菱マ
+7505 hold nowatch # 扶桑電通
+7513 hold nowatch # コジマ
+7727 hold nowatch # オーバル
+8058 hold nowatch # 三菱商事
+8173 hold nowatch # Joshin
+8425 hold nowatch # みずほリース
+8591 hold nowatch # オリックス
+9142 hold nowatch # JR九州
+9304 hold nowatch # 渋沢倉
+9432 hold nowatch # NTT
