@@ -154,6 +154,19 @@ def fetch_quote(code, errors):
         except Exception:
             info = {}
         f, tr = num(info.get("forwardEps")), num(info.get("trailingEps"))
+        # 純利益÷株数で出した実績EPS。Yahooの予想・実績EPSがたまにおかしい（四半期分など）ので照らし合わせに使う
+        ni, sh = num(info.get("netIncomeToCommon")), num(info.get("sharesOutstanding"))
+        calc = round(ni / sh, 2) if ni and sh and ni > 0 else None
+        near = lambda a, b: a and b and 0.5 <= a / b <= 2
+        ref = calc or tr
+        if f and ref and not near(f, ref):
+            out["epsFix"] = f"予想EPS {f:g} が実績とかけ離れてたので使わへん"
+            f = None
+        if tr and calc and not near(tr, calc):
+            out["epsFix"] = (out.get("epsFix", "") + f"／実績EPS {tr:g}→{calc:g}（純利益÷株数）").lstrip("／")
+            tr = calc
+        if not tr and calc:
+            tr = calc
         eps, etype = (f, "予想") if f else (tr, "実績")
         price = out.get("price")
         # 株式分割の前のEPSが残ってることがあるので、PERがありえへん時は分割比率で割り戻す

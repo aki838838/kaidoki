@@ -835,7 +835,7 @@ function editSheet(id){
   <label>業種</label><select id="e_sector" onchange="hint()">${isNew||!st.sector?`<option value="" selected>自動で入る（東証の分類）</option>`:""}${S.sectors.map(s=>`<option ${s.n===st.sector?"selected":""}>${esc(s.n)}</option>`).join("")}</select>
   ${invPick(st.code)}
   <div class="g3"><div><label>株価</label><input id="e_price" type="number" inputmode="decimal" value="${st.price}" oninput="hint()"></div>
-  <div><label>EPS</label><input id="e_eps" type="number" inputmode="decimal" value="${st.eps}" oninput="hint()"></div>
+  <div><label>EPS${st.epsMan?"（手入力）":""}</label><input id="e_eps" type="number" inputmode="decimal" value="${st.eps}" oninput="hint()"></div>
   <div><label>配当</label><input id="e_div" type="number" inputmode="decimal" value="${st.div}" oninput="hint()"></div></div>
   <div class="hint" id="hint"></div>
   <label>買いライン ${st.repoLines?"（kaidoki-codes.txt で決めてる）":""}</label>
@@ -885,6 +885,7 @@ function saveStock(id,isNew){
   const st=isNew?{id,done:[false,false,false]}:byId(id);
   const oldP=st.price;
   const oldCode=st.code, oldLine=st.code?codesLine(st):"";
+  if(!isNew&&String(n("eps"))!==String(st.eps||"")) st.epsMan=!!n("eps");   // 手でEPSを直したら自動で上書きしない
   Object.assign(st,{name:v("name").trim()||v("code").trim().toUpperCase(),code:v("code").trim().toUpperCase(),sector:v("sector"),price:n("price"),eps:n("eps"),div:n("div"),
     l1:n("l1"),l2:n("l2"),l3:n("l3"),tp:n("tp"),why:v("why"),ng:v("ng"),isNew:false,oddLines:false,manualLines:true});
   if(st.price&&st.price!==oldP) st.pdate=today();
@@ -1219,8 +1220,8 @@ async function loadAuto(){
       if(a.name&&(!st.name||st.name===code)) st.name=a.name;
       if(a.sector&&(st.isNew||!st.sector||st.sector==="その他")) st.sector=a.sector;
       if(a.price&&(!st.price||!st.pdate||a.date>=st.pdate)){st.price=a.price;st.pdate=a.date;st.asof=a.asof||"";}
-      if(a.eps&&(!st.eps||st.isNew||!st.manualLines)) st.eps=a.eps;
-      if(a.epsBad&&!st.manualLines) st.eps="";
+      if(!st.epsMan){ if(a.eps&&(!st.eps||st.isNew||!st.manualLines)) st.eps=a.eps;
+        if(a.epsBad&&!st.manualLines) st.eps=""; }
       if(a.div&&(!st.div||st.isNew)) st.div=a.div;
       if(a.chart) st.chart=a.chart;
       st.earn=a.earn||"";
