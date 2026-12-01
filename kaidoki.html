@@ -300,6 +300,7 @@ ul.skew{background:#FFF6E6;border-radius:12px;padding:4px 10px}
 .invbar button.fav.on{background:#FFB020;color:var(--ink)}
 .slim .star{font-size:16px}
 .card .top>div:last-child{flex:none;text-align:right}.card .top>div:first-child{min-width:0}.card .px{white-space:nowrap}
+.hr1>svg{margin:4px 6px 0 auto}.hr1>div:first-child{flex:1}
 </style>
 </head>
 <body>
@@ -429,7 +430,7 @@ const LC=["var(--l1)","var(--l2)","var(--l3)"];
 let expanded={};
 function listView(){
   let h=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 16px"><details class="rules" style="margin:0;flex:1"><summary>じぶんルールを見る</summary><div>${esc(S.rules)}</div></details>
-    <button class="calopen" onclick="calSheet()">📅 カレンダー（${S.stocks.filter(x=>x.cal).length}）</button></div>`;
+    <button class="calopen" onclick="calSheet()">📅 カレンダー（${calCount()}）</button></div>`;
   if(!S.stocks.length) return h+`<div class="empty">右下の＋か kaidoki-codes.txt から銘柄を足してな</div>`;
   h+=invFilter(S.stocks.map(x=>x.code));
   const arr=S.stocks.filter(st=>!S.invF||(S.invF==="★"?S.fav[st.code]:invOf(st.code).includes(S.invF))).map(st=>({st,s:status(st)})).sort((a,b)=>a.s.k-b.s.k||(S.fav[b.st.code]?1:0)-(S.fav[a.st.code]?1:0));
@@ -545,31 +546,39 @@ function earnBlock(st){
     <div class="r">${e.d>0?`あと <span style="font-family:var(--num);font-size:20px">${e.d}</span> 日`:e.d===0?"今日":"直後"}${msg?`<div style="font-weight:700;color:var(--sub);margin-top:2px">${msg}</div>`:""}</div></div>
     <button class="calbtn ${st.cal?"on":""}" onclick="toggleCal('${st.id}')">${st.cal?"✓ Googleカレンダーに入れてる（タップで外す）":"＋ Googleカレンダーに入れる"}</button>`;
 }
+const holdOnly=()=>[...new Set(S.hold.map(h=>h.code))].filter(c=>!watchOf(c));
+const calCount=()=>S.stocks.filter(x=>x.cal).length+holdOnly().filter(c=>S.hold.some(h=>h.code===c&&h.cal)).length;
 function calSheet(){
-  const list=S.stocks.slice().sort((a,b)=>(a.earn||"9")<(b.earn||"9")?-1:1);
+  const list=S.stocks.map(st=>({key:st.id,id:st.id,code:st.code,name:st.name,earn:st.earn||(S.q[st.code]||{}).earn||"",cal:!!st.cal,held:held(st.code)}))
+    .concat(holdOnly().map(c=>({key:"h_"+c,hold:c,code:c,name:hName(c),earn:(S.q[c]||{}).earn||"",cal:S.hold.some(h=>h.code===c&&h.cal),held:true})))
+    .sort((a,b)=>(a.earn||"9")<(b.earn||"9")?-1:1);
   const groups={};
   list.forEach(st=>{const k=st.earn?st.earn.slice(0,7):"未定";(groups[k]=groups[k]||[]).push(st);});
   const mlabel=k=>k==="未定"?"決算日がわからへん銘柄":`${+k.slice(0,4)}年${+k.slice(5)}月`;
   let h=`<h2>📅 カレンダーに入れる銘柄</h2>
-  <div class="row" style="margin-top:0"><button class="btn" onclick="calAll(true)">すべて入れる</button><button class="btn" onclick="calAll(false)">すべて外す</button></div>`;
+  <div class="row" style="margin-top:0"><button class="btn" onclick="calAll(true)">すべて入れる</button><button class="btn" onclick="calAll(false)">すべて外す</button></div>
+  ${S.hold.length?`<div class="row" style="margin-top:8px"><button class="btn" onclick="calHeld(true)">持ち株だけ入れる</button><button class="btn" onclick="calHeld(false)">持ち株を外す</button></div>`:""}`;
   for(const [k,arr] of Object.entries(groups)){
     h+=`<div class="calm"><div class="calmh"><b>${mlabel(k)}</b><span>
       <button onclick="calAll(true,'${k}')">${k==="未定"?"まとめて入れる":"月ごと入れる"}</button><button onclick="calAll(false,'${k}')">外す</button></span></div>
-      ${arr.map(st=>`<label class="calrow" data-m="${k}"><input type="checkbox" data-id="${st.id}" ${st.cal?"checked":""}>
-        <span class="n">${esc(st.name)}<small>${esc(st.code)}</small></span><span class="dt">${st.earn?esc(st.earn.slice(5).replace("-","/")):"—"}</span></label>`).join("")}</div>`;
+      ${arr.map(st=>`<label class="calrow" data-m="${k}" ${st.held?'data-held="1"':""}><input type="checkbox" ${st.hold?`data-hold="${st.hold}"`:`data-id="${st.id}"`} ${st.cal?"checked":""}>
+        <span class="n">${esc(st.name)}<small>${esc(st.code)}</small>${st.held?'<span class="ac toku" style="margin-left:4px">持ち株</span>':""}</span><span class="dt">${st.earn?esc(st.earn.slice(5).replace("-","/")):"—"}</span></label>`).join("")}</div>`;
   }
   h+=`<div class="hint">保存すると、チェックした銘柄の決算日がGoogleカレンダーに入る（反映は半日〜1日後）。</div>
   <div class="row" style="margin-top:14px"><button class="btn" onclick="closeSheet()">やめる</button><button class="btn p" onclick="calSave()">保存</button></div>`;
   openSheet(h);
 }
+function calHeld(on){document.querySelectorAll('.calrow[data-held] input').forEach(c=>c.checked=on);}
 function calAll(on,m){document.querySelectorAll(`.calrow${m?`[data-m="${m}"]`:""} input`).forEach(c=>c.checked=on);}
 function calSave(){
   if(!ghOn()) return toast("先に設定で「GitHubと連携」してな",true);
   const changed=[];
-  document.querySelectorAll(".calrow input").forEach(c=>{const st=byId(c.dataset.id); if(st&&!!st.cal!==c.checked){st.cal=c.checked;changed.push(st);}});
+  document.querySelectorAll(".calrow input").forEach(c=>{
+    if(c.dataset.hold){const hs=S.hold.filter(h=>h.code===c.dataset.hold); if(hs.some(h=>!!h.cal!==c.checked)){hs.forEach(h=>h.cal=c.checked);changed.push(c.dataset.hold);} return;}
+    const st=byId(c.dataset.id); if(st&&!!st.cal!==c.checked){st.cal=c.checked;changed.push(st.code);}});
   save(); closeSheet(); render();
   if(!changed.length) return toast("変更なし");
-  ghSync(lines=>{changed.forEach(st=>lines=upsertLine(st.code,codesLine(st))(lines));return lines;},"カレンダーの銘柄を変更",`${changed.length}銘柄を更新したで（反映は半日〜1日後）`);
+  ghSync(syncCodes(changed),"カレンダーの銘柄を変更",`${changed.length}銘柄を更新したで（反映は半日〜1日後）`);
 }
 function kenriBlock(st){
   if(!st.kenri) return "";
@@ -973,7 +982,7 @@ function holdView(){
     const badges=[e>=0&&e<=14?`<span class="sl-earn" style="margin-left:0">📅 決算あと${e}日</span>`:"",k>=0&&k<=30?`<span class="sl-earn" style="margin-left:0;background:#E3F5EA;color:#1C7A55">💰 権利付き最終日あと${k}日${r.kenriEst?"（目安）":""}</span>`:""].filter(Boolean).join("");
     return `<div class="hrow" onclick="holdSheet('${x.id}')">
       <div class="hr1"><div style="min-width:0">${S.fav[x.code]?'<span class="star on" style="cursor:default">★</span>':""}<span class="nm">${esc(hName(x.code))}</span><span class="cd">${esc(x.code)}</span><span class="ac ${x.acct==="NISA"?"nisa":"toku"}">${x.acct==="NISA"?"NISA":"特定"}</span>${invBadges(x.code)}</div>
-        <div class="hp"><b>${r.p?yen(r.p):"株価待ち"}</b>${r.day!==null?`<small class="${plc(r.day)}">${pc(r.day)}</small>`:""}</div></div>
+        ${spark({chart:(S.q[x.code]||{}).chart||(watchOf(x.code)||{}).chart})}<div class="hp"><b>${r.p?yen(r.p):"株価待ち"}</b>${r.day!==null?`<small class="${plc(r.day)}">${pc(r.day)}</small>`:""}</div></div>
       <div class="hr2"><span>${yen(r.n)}株 × ${yen(r.c)}円</span><span class="${plc(r.pl)}">${r.p?`${signed(r.pl,"円")}（${pc(r.plp)}）`:""}</span></div>
       <div class="hr3"><span>配当 年${yen(Math.round(r.divA))}円${x.acct==="NISA"?"":`（手取り ${yen(Math.round(r.divNet))}円）`}</span><span>取得利回り <b>${r.yoc?r.yoc.toFixed(2)+"%":"—"}</b></span></div>
       ${badges?`<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${badges}</div>`:""}
@@ -1202,7 +1211,7 @@ async function loadAuto(){
     const r=await fetch("kaidoki-data.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
     const d=await r.json();
     for(const [code,a] of Object.entries(d.stocks||{})){
-      S.q[code]={name:a.name||"",sector:a.sector||"",price:a.price||"",date:a.date||"",prev:a.prev||"",div:a.div||"",earn:a.earn||"",kenri:a.kenri||"",kenriEst:!!a.kenriEst,fyEnd:a.fyEnd||""};
+      S.q[code]={name:a.name||"",sector:a.sector||"",price:a.price||"",date:a.date||"",prev:a.prev||"",div:a.div||"",earn:a.earn||"",kenri:a.kenri||"",kenriEst:!!a.kenriEst,fyEnd:a.fyEnd||"",chart:a.chart&&a.chart.c?{c:a.chart.c}:null};
       if(S.hidden.includes(code)) continue;
       let st=S.stocks.find(x=>x.code===code);
       if(!st&&a.watch===false) continue;

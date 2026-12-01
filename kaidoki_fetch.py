@@ -537,7 +537,7 @@ def write_ics(stocks, path="kaidoki-earnings.ics"):
         app = f"https://{repo.split('/')[0]}.github.io/{repo.split('/')[1]}/kaidoki.html"
         ln = d.get("lines") or []
         info = []
-        if ln:
+        if len(ln) >= 3:
             info.append(f"買いライン：1回目 {ln[0]:,.0f}円／2回目 {ln[1]:,.0f}円／3回目 {ln[2]:,.0f}円")
         if d.get("price"):
             info.append(f"株価：{d['price']:,.0f}円（{d.get('date', '')[5:].replace('-', '/')}時点）")
@@ -545,7 +545,7 @@ def write_ics(stocks, path="kaidoki-earnings.ics"):
         L += ["BEGIN:VEVENT", f"UID:kaidoki-{code}-{e}@kaidoki", f"DTSTAMP:{stamp}",
               f"DTSTART;VALUE=DATE:{day.strftime('%Y%m%d')}",
               f"DTEND;VALUE=DATE:{(day + datetime.timedelta(days=1)).strftime('%Y%m%d')}",
-              f"SUMMARY:{esc('📅 ' + name + '（' + code + '）決算')}",
+              f"SUMMARY:{esc('📅 ' + ('【持ち株】' if d.get('hold') else '') + name + '（' + code + '）決算')}",
               f"DESCRIPTION:{esc(chr(10).join(info))}", f"URL:{app}",
               "TRANSP:TRANSPARENT", "END:VEVENT"]
     L.append("END:VCALENDAR")
