@@ -192,6 +192,9 @@ def fetch_quote(code, errors):
             eps = None
         if eps:
             out["eps"], out["epsType"] = eps, etype
+        bps = num(info.get("bookValue"))      # 1株あたり純資産（PBRに使う）
+        if bps and bps > 0:
+            out["bps"] = bps
         try:   # 次の決算発表日（取れない銘柄もある）
             cal = t.calendar
             ed = cal.get("Earnings Date") if isinstance(cal, dict) else None

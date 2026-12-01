@@ -301,6 +301,7 @@ ul.skew{background:#FFF6E6;border-radius:12px;padding:4px 10px}
 .slim .star{font-size:16px}
 .card .top>div:last-child{flex:none;text-align:right}.card .top>div:first-child{min-width:0}.card .px{white-space:nowrap}
 .hr1>svg{margin:4px 6px 0 auto}.hr1>div:first-child{flex:1}
+.pbrn{display:block;font-size:11.5px;color:#B86E00;font-weight:700;margin-top:2px}
 </style>
 </head>
 <body>
@@ -620,7 +621,7 @@ function bigCard(st,s){
   return `<div class="card">
     <div class="top">
       <div>${favBtn(st.code)}<span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>
-        <div class="meta">${invOf(st.code).length?`<div style="margin:2px 0 3px">${invBadges(st.code).replace(/margin-left:6px/g,"")}</div>`:""}${esc(st.sector||"業種は取得中")}　${st.epsLoss&&!st.eps?`PER —（${st.epsLossType==='予想'?'赤字予想':'前期赤字'}）`:`PER ${per}倍`}　利回り ${yld}%</div></div>
+        <div class="meta">${invOf(st.code).length?`<div style="margin:2px 0 3px">${invBadges(st.code).replace(/margin-left:6px/g,"")}</div>`:""}${esc(st.sector||"業種は取得中")}　${st.epsLoss&&!st.eps?`PER —（${st.epsLossType==='予想'?'赤字予想':'前期赤字'}）`:`PER ${per}倍`}${pbrNote(st)}　利回り ${yld}%${pbrNote(st,1)}</div></div>
       <div><a class="px" href="${yahoo(st.code)}" target="_blank" rel="noopener">${yen(st.price)}<span>円</span></a>
         <div class="pd">${st.pdate?(st.pdate===today()&&st.asof?esc(st.asof)+"時点":esc(st.pdate.slice(5).replace("-","/"))+" "+ago(st.pdate)):""}</div></div>
     </div>
@@ -1086,6 +1087,13 @@ function nisaEdit(){
   if(isNaN(n)||n<0) return alert("数字で入れてな");
   S.nisaY={y:today().slice(0,4),v:n}; save(); render();
 }
+/* PERが測れない銘柄（赤字・利益が小さい）は PBR を並べて出す */
+function pbrNote(st,warn){
+  const p=+st.price, per=st.eps&&p?p/st.eps:null, weak=!per||per>50;
+  if(!weak) return "";
+  const pbr=st.bps&&p?(p/st.bps).toFixed(2):null;
+  return warn?`<span class="pbrn">利益が小さくPERでは測れへん。資産（PBR）で見る銘柄</span>`:pbr?`　PBR ${pbr}倍`:"";
+}
 /* 本命（本気で狙う銘柄）：☆を押して切り替え。同じ状態の中では上に来る */
 const favBtn=c=>`<button class="star ${S.fav[c]?"on":""}" onclick="event.stopPropagation();toggleFav('${c}')" aria-label="本命にする">${S.fav[c]?"★":"☆"}</button>`;
 function toggleFav(c){ if(S.fav[c]) delete S.fav[c]; else S.fav[c]=1; save(); render(); toast(S.fav[c]?"本命にした":"本命から外した"); }
@@ -1220,6 +1228,7 @@ async function loadAuto(){
       if(a.name&&(!st.name||st.name===code)) st.name=a.name;
       if(a.sector&&(st.isNew||!st.sector||st.sector==="その他")) st.sector=a.sector;
       if(a.price&&(!st.price||!st.pdate||a.date>=st.pdate)){st.price=a.price;st.pdate=a.date;st.asof=a.asof||"";}
+      st.bps=a.bps||st.bps||"";
       st.epsLoss=!!a.epsLoss&&!st.epsMan; st.epsLossType=a.epsType||"";
       if(!st.epsMan){ if(a.eps) st.eps=a.eps;            // 自動のEPSは毎回最新に（手入力した時だけ守る）
         if(a.epsBad||a.epsLoss) st.eps=""; }
