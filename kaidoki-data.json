@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02 00:49",
+ "updated": "2026-12-02 00:58",
  "stocks": {
   "1959": {
    "price": 7775.0,
@@ -1171,7 +1171,7 @@
    "date": "2026-12-01",
    "asof": "15:30",
    "eps": 19.7,
-   "epsType": "予想",
+   "epsType": "実績",
    "chart": {
     "c": [
      577.0,
@@ -1453,7 +1453,8 @@
    "hold": false,
    "watch": true,
    "epsFix": "予想EPS 19.7 が実績とかけ離れてたので使わへん",
-   "epsBad": true
+   "epsBad": true,
+   "epsLoss": true
   },
   "2337": {
    "name": "いちご",
@@ -7083,7 +7084,5 @@
   },
   "tdnetPrev": "2026-12-02"
  },
- "errors": [
-  "2138: EPSが怪しいので使わへん（PER -14.6倍）"
- ]
+ "errors": []
 }
