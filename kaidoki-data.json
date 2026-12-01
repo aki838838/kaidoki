@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01 20:02",
+ "updated": "2026-12-01 20:19",
  "stocks": {
   "1959": {
    "price": 7775.0,
@@ -1140,7 +1140,7 @@
    "kenri": "2027-03-29",
    "kenriEst": false,
    "prev": 699.5,
-   "cal": false,
+   "cal": true,
    "fyEnd": 3,
    "hold": true,
    "watch": true,
@@ -1714,7 +1714,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -1996,7 +1996,7 @@
     5270.0,
     5040.0
    ],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": true,
    "lineSet": [
@@ -2283,7 +2283,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -2560,7 +2560,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -2838,7 +2838,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -3111,7 +3111,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -3385,7 +3385,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -3654,7 +3654,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -3931,7 +3931,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -4204,7 +4204,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -4482,7 +4482,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -4759,7 +4759,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -5038,7 +5038,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -5316,7 +5316,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -5590,7 +5590,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -5867,7 +5867,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
@@ -6141,7 +6141,7 @@
     ]
    },
    "lines": [],
-   "cal": false,
+   "cal": true,
    "hold": true,
    "watch": false
   },
