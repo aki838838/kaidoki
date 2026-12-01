@@ -102,6 +102,7 @@ main{padding:6px 16px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .nm{font-weight:800;font-size:18px}
 .cd{color:var(--sub);font-size:12px;margin-left:6px;font-weight:700}
+.meta .inv:first-child{margin-left:0}
 .meta{color:var(--sub);font-size:12px;margin-top:2px}
 .px{font-family:var(--num);font-weight:600;font-size:32px;letter-spacing:-.01em;line-height:1.1;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
 .px span{font-family:var(--jp);font-size:12px;font-weight:700;margin-left:2px;color:var(--sub)}
@@ -283,6 +284,22 @@ ul.skew{background:#FFF6E6;border-radius:12px;padding:4px 10px}
 .dsel ul{list-style:none;margin:4px 0 0;padding:0}
 .dsel li{display:flex;justify-content:space-between;padding:2px 0;font-size:12.5px}
 .dsel li b{font-family:var(--num)}
+.inv{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px;background:#EEE8FF;color:#6A45D8;white-space:nowrap}
+.inv.big{font-size:13px;padding:4px 6px 4px 12px;margin:0 6px 6px 0;display:inline-flex;align-items:center;gap:4px}
+.inv.big button{border:none;background:#fff;color:#6A45D8;border-radius:999px;width:22px;height:22px;font-size:11px;font-weight:800}
+.invset{margin:10px 0 2px}
+.invbar{display:flex;gap:6px;overflow-x:auto;margin:-6px 0 14px;padding-bottom:2px;scrollbar-width:none}
+.invbar button{flex:none;border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px;color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.invbar button.on{background:#6A45D8;color:#fff}
+.invbar small{margin-left:5px;font-family:var(--num);opacity:.75}
+.invpick{display:flex;gap:8px;flex-wrap:wrap}
+.invpick label{margin:0;display:flex;align-items:center;gap:6px;background:#F3F5FA;border-radius:999px;padding:6px 12px;color:var(--ink);font-size:13.5px;font-weight:700}
+.invpick input{width:18px;height:18px;margin:0}
+.star{border:none;background:none;padding:0 4px 0 0;font-size:19px;line-height:1;color:#B9C0D0;vertical-align:-1px;cursor:pointer}
+.star.on{color:#FFB020;text-shadow:0 1px 0 #C77F00}
+.invbar button.fav.on{background:#FFB020;color:var(--ink)}
+.slim .star{font-size:16px}
+.card .top>div:last-child{flex:none;text-align:right}.card .top>div:first-child{min-width:0}.card .px{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -335,7 +352,7 @@ try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
 if(!S) S={stocks:SEED,rules:DEFAULT_RULES};
 S.sectors=S.sectors&&S.sectors.length>20?S.sectors:DEFAULT_SECTORS;
 S.hidden=S.hidden||[];
-S.hold=S.hold||[]; S.q=S.q||{}; S.pieBy=S.pieBy||"stock";
+S.hold=S.hold||[]; S.q=S.q||{}; S.invs=S.invs||["光通信","カナメ"]; S.invMap=S.invMap||{}; S.fav=S.fav||{}; S.pieBy=S.pieBy||"stock";
 S.stocks.forEach((st,i)=>{st.id=st.id||"s"+i+Date.now();st.done=st.done||[false,false,false];st.code=String(st.code||"").toUpperCase();});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 save();
@@ -414,13 +431,15 @@ function listView(){
   let h=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 16px"><details class="rules" style="margin:0;flex:1"><summary>じぶんルールを見る</summary><div>${esc(S.rules)}</div></details>
     <button class="calopen" onclick="calSheet()">📅 カレンダー（${S.stocks.filter(x=>x.cal).length}）</button></div>`;
   if(!S.stocks.length) return h+`<div class="empty">右下の＋か kaidoki-codes.txt から銘柄を足してな</div>`;
-  const arr=S.stocks.map(st=>({st,s:status(st)})).sort((a,b)=>a.s.k-b.s.k);
+  h+=invFilter(S.stocks.map(x=>x.code));
+  const arr=S.stocks.filter(st=>!S.invF||(S.invF==="★"?S.fav[st.code]:invOf(st.code).includes(S.invF))).map(st=>({st,s:status(st)})).sort((a,b)=>a.s.k-b.s.k||(S.fav[b.st.code]?1:0)-(S.fav[a.st.code]?1:0));
+  if(!arr.length) return h+`<div class="empty">${S.invF==="★"?"本命はまだ無い。カードの☆を押したら本命になるで":`「${esc(S.invF)}」のタグが付いた銘柄はまだ無い。編集画面でタグを付けてな`}</div>`;
   S.collapsed=S.collapsed||{};
   const isBig=({st,s})=>!S.collapsed[st.id]&&(s.c||st.review||(st.isNew&&!st.why)||expanded[st.id]);
   const big=arr.filter(isBig), far=arr.filter(x=>!isBig(x));
   for(const {st,s} of big) h+=bigCard(st,s);
   const slimRow=({st,s})=>`<div class="slim ${s.c}" onclick="delete S.collapsed['${st.id}'];expanded['${st.id}']=1;save();render()">
-      <div style="min-width:0"><span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>${(()=>{const e=earnInfo(st);const k=st.kenri?Math.round((new Date(st.kenri)-new Date(today()))/86400000):-1;
+      <div style="min-width:0">${favBtn(st.code)}<span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>${invBadges(st.code)}${(()=>{const e=earnInfo(st);const k=st.kenri?Math.round((new Date(st.kenri)-new Date(today()))/86400000):-1;
         const b=[e&&e.d>=0&&e.d<=14?`<span class="sl-earn" style="margin-left:0">📅 決算あと${e.d}日</span>`:"",k>=0&&k<=14?`<span class="sl-earn" style="margin-left:0;background:#E3F5EA;color:#1C7A55">💰 権利付き最終日あと${k}日</span>`:""].filter(Boolean);
         return b.length?`<div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">${b.join("")}</div>`:"";})()}</div>
       <div style="margin-left:auto">${spark(st)}</div>
@@ -591,8 +610,8 @@ function bigCard(st,s){
     :near?`買う前に信用残も見といてな`:"";
   return `<div class="card">
     <div class="top">
-      <div><span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>
-        <div class="meta">${esc(st.sector||"業種は取得中")}　PER ${per}倍　利回り ${yld}%</div></div>
+      <div>${favBtn(st.code)}<span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>
+        <div class="meta">${invOf(st.code).length?`<div style="margin:2px 0 3px">${invBadges(st.code).replace(/margin-left:6px/g,"")}</div>`:""}${esc(st.sector||"業種は取得中")}　PER ${per}倍　利回り ${yld}%</div></div>
       <div><a class="px" href="${yahoo(st.code)}" target="_blank" rel="noopener">${yen(st.price)}<span>円</span></a>
         <div class="pd">${st.pdate?(st.pdate===today()&&st.asof?esc(st.asof)+"時点":esc(st.pdate.slice(5).replace("-","/"))+" "+ago(st.pdate)):""}</div></div>
     </div>
@@ -627,6 +646,11 @@ function setView(){
   <textarea id="rules" style="min-height:110px">${esc(S.rules)}</textarea>
   <button class="btn p" style="margin-top:8px" onclick="S.rules=$('#rules').value;save();alert('保存した')">ルールを保存</button>
 
+  <details class="sec"><summary>投資会社タグ（${S.invs.length}）</summary>
+  <div class="hint">光通信みたいな投資会社が持ってる銘柄に付ける印。ウォッチの上で絞り込めるようになる。</div>
+  <div class="invset">${S.invs.map((n,i)=>`<span class="inv big">${esc(n)}<button onclick="invDel(${i})" aria-label="${esc(n)}を消す">✕</button></span>`).join("")||"（まだ無い）"}</div>
+  <div class="row"><input id="inv_new" placeholder="例）シルチェスター" style="flex:1"><button class="btn p" style="flex:.4" onclick="invAdd()">追加</button></div>
+  </details>
   <details class="sec" ${ghOn()?"":"open"}><summary>GitHubと連携 ${ghOn()?`<span class="gh">連携中</span>`:""}</summary>
   <div class="hint">連携すると、＋で銘柄を足したりラインを直したりした時に、kaidoki-codes.txt へ自動で書き込む。数分で株価が入って、通知の対象にもなる。</div>
   <div class="g2"><div><label>ユーザー名</label><input id="g_owner" value="${esc(S.gh.owner||"")}"></div><div><label>リポジトリ名</label><input id="g_repo" value="${esc(S.gh.repo||"kaidoki")}"></div></div>
@@ -800,6 +824,7 @@ function editSheet(id){
   <div><label>コード</label><input id="e_code" value="${esc(st.code)}" ${isNew?`inputmode="text" autocomplete="off" placeholder="例）5401" onkeydown="if(event.key==='Enter'){saveStock('${st.id}',true)}"`:""}>
   ${isNew?`<button class="btn p" style="margin-top:6px;padding:6px 0;font-size:13px;box-shadow:0 2px 0 var(--ink)" onclick="saveStock('${st.id}',true)">追加</button>`:""}</div></div>
   <label>業種</label><select id="e_sector" onchange="hint()">${isNew||!st.sector?`<option value="" selected>自動で入る（東証の分類）</option>`:""}${S.sectors.map(s=>`<option ${s.n===st.sector?"selected":""}>${esc(s.n)}</option>`).join("")}</select>
+  ${invPick(st.code)}
   <div class="g3"><div><label>株価</label><input id="e_price" type="number" inputmode="decimal" value="${st.price}" oninput="hint()"></div>
   <div><label>EPS</label><input id="e_eps" type="number" inputmode="decimal" value="${st.eps}" oninput="hint()"></div>
   <div><label>配当</label><input id="e_div" type="number" inputmode="decimal" value="${st.div}" oninput="hint()"></div></div>
@@ -847,6 +872,7 @@ function saveStock(id,isNew){
   const v=k=>$("#e_"+k).value, n=k=>+v(k)||"";
   if(!v("name").trim()&&!v("code").trim()) return alert("コードか銘柄名を入れてな");
   if(ghOn()&&!/^[0-9A-Za-z]{4}$/.test(v("code").trim())) return alert("コードは4ケタで入れてな");
+  if(v("code").trim()) invRead(v("code").trim().toUpperCase());
   const st=isNew?{id,done:[false,false,false]}:byId(id);
   const oldP=st.price;
   const oldCode=st.code, oldLine=st.code?codesLine(st):"";
@@ -946,7 +972,7 @@ function holdView(){
     const e=r.earn?Math.round((new Date(r.earn)-new Date(today()))/86400000):-1, k=r.kenri?Math.round((new Date(r.kenri)-new Date(today()))/86400000):-1;
     const badges=[e>=0&&e<=14?`<span class="sl-earn" style="margin-left:0">📅 決算あと${e}日</span>`:"",k>=0&&k<=30?`<span class="sl-earn" style="margin-left:0;background:#E3F5EA;color:#1C7A55">💰 権利付き最終日あと${k}日${r.kenriEst?"（目安）":""}</span>`:""].filter(Boolean).join("");
     return `<div class="hrow" onclick="holdSheet('${x.id}')">
-      <div class="hr1"><div style="min-width:0"><span class="nm">${esc(hName(x.code))}</span><span class="cd">${esc(x.code)}</span><span class="ac ${x.acct==="NISA"?"nisa":"toku"}">${x.acct==="NISA"?"NISA":"特定"}</span></div>
+      <div class="hr1"><div style="min-width:0">${S.fav[x.code]?'<span class="star on" style="cursor:default">★</span>':""}<span class="nm">${esc(hName(x.code))}</span><span class="cd">${esc(x.code)}</span><span class="ac ${x.acct==="NISA"?"nisa":"toku"}">${x.acct==="NISA"?"NISA":"特定"}</span>${invBadges(x.code)}</div>
         <div class="hp"><b>${r.p?yen(r.p):"株価待ち"}</b>${r.day!==null?`<small class="${plc(r.day)}">${pc(r.day)}</small>`:""}</div></div>
       <div class="hr2"><span>${yen(r.n)}株 × ${yen(r.c)}円</span><span class="${plc(r.pl)}">${r.p?`${signed(r.pl,"円")}（${pc(r.plp)}）`:""}</span></div>
       <div class="hr3"><span>配当 年${yen(Math.round(r.divA))}円${x.acct==="NISA"?"":`（手取り ${yen(Math.round(r.divNet))}円）`}</span><span>取得利回り <b>${r.yoc?r.yoc.toFixed(2)+"%":"—"}</b></span></div>
@@ -963,6 +989,7 @@ function holdSheet(id){
   <div><label>口座</label><select id="h_acct"><option ${x.acct==="NISA"?"selected":""}>NISA</option><option value="特定" ${x.acct!=="NISA"?"selected":""}>特定口座</option></select></div></div>
   <div class="g2"><div><label>株数</label><input id="h_sh" type="number" inputmode="numeric" value="${x.shares}"></div>
   <div><label>取得単価（円）</label><input id="h_cost" type="number" inputmode="decimal" value="${x.cost}"></div></div>
+  ${invPick(x.code)}
   <label style="display:flex;align-items:center;gap:8px;margin-top:16px;color:var(--ink);font-size:14px"><input id="h_once" type="checkbox" style="width:20px;height:20px" ${x.once?"checked":""}>配当は年1回（中間配当なし）</label>
   <label style="display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--ink);font-size:14px"><input id="h_cal" type="checkbox" style="width:20px;height:20px" ${x.cal?"checked":""}>決算日をGoogleカレンダーに入れる</label>
   <div class="row"><button class="btn p" onclick="saveHold('${x.id}',${isNew})">保存</button><button class="btn" onclick="closeSheet()">閉じる</button></div>
@@ -971,6 +998,7 @@ function holdSheet(id){
 }
 function saveHold(id,isNew){
   const code=$("#h_code").value.trim().toUpperCase();
+  if(/^[0-9A-Z]{4}$/.test(code)) invRead(code);
   if(!/^[0-9A-Z]{4}$/.test(code)) return alert("コードは4ケタで入れてな");
   const sh=+$("#h_sh").value, cost=+$("#h_cost").value;
   if(!sh||!cost) return alert("株数と取得単価を入れてな");
@@ -1047,6 +1075,38 @@ function nisaEdit(){
   if(v===null) return; const n=+String(v).replace(/[,，円\s]/g,"");
   if(isNaN(n)||n<0) return alert("数字で入れてな");
   S.nisaY={y:today().slice(0,4),v:n}; save(); render();
+}
+/* 本命（本気で狙う銘柄）：☆を押して切り替え。同じ状態の中では上に来る */
+const favBtn=c=>`<button class="star ${S.fav[c]?"on":""}" onclick="event.stopPropagation();toggleFav('${c}')" aria-label="本命にする">${S.fav[c]?"★":"☆"}</button>`;
+function toggleFav(c){ if(S.fav[c]) delete S.fav[c]; else S.fav[c]=1; save(); render(); toast(S.fav[c]?"本命にした":"本命から外した"); }
+/* 投資会社タグ（光通信・カナメなど）：コードごとに付ける。ウォッチでも持ち株でも共通 */
+const invOf=c=>(S.invMap[c]||[]).filter(n=>S.invs.includes(n));
+const invBadges=c=>invOf(c).map(n=>`<span class="inv">${esc(n)}</span>`).join("");
+function invFilter(codes){
+  if(S.invF&&S.invF!=="★"&&!S.invs.includes(S.invF)) S.invF="";
+  const nf=codes.filter(c=>S.fav[c]).length;
+  const cnt=n=>codes.filter(c=>invOf(c).includes(n)).length;
+  return `<div class="invbar"><button class="${S.invF?"":"on"}" onclick="S.invF='';save();render()">全部</button><button class="fav ${S.invF==="★"?"on":""}" onclick="S.invF='★';save();render()">★ 本命<small>${nf}</small></button>${S.invs.map(n=>`<button class="${S.invF===n?"on":""}" onclick="S.invF=${esc(JSON.stringify(n))};save();render()">${esc(n)}<small>${cnt(n)}</small></button>`).join("")}</div>`;
+}
+function invPick(code){
+  if(!S.invs.length) return "";
+  const on=invOf(code);
+  return `<label>保有してる投資会社</label><div class="invpick">${S.invs.map(n=>`<label><input type="checkbox" class="invck" value="${esc(n)}" ${on.includes(n)?"checked":""}><span>${esc(n)}</span></label>`).join("")}</div>`;
+}
+function invRead(code){
+  if(!code||!document.querySelector(".invck")) return;
+  const sel=[...document.querySelectorAll(".invck:checked")].map(x=>x.value);
+  if(sel.length) S.invMap[code]=sel; else delete S.invMap[code];
+}
+function invAdd(){
+  const n=$("#inv_new").value.trim(); if(!n) return;
+  if(S.invs.includes(n)) return alert("もう入ってるで");
+  S.invs.push(n); save(); render(); toast(`「${n}」を足した`);
+}
+function invDel(i){
+  const n=S.invs[i]; if(!confirm(`「${n}」のタグを消す？（付けてた銘柄からも外れる）`)) return;
+  S.invs.splice(i,1); Object.keys(S.invMap).forEach(c=>{S.invMap[c]=S.invMap[c].filter(x=>x!==n); if(!S.invMap[c].length) delete S.invMap[c];});
+  if(S.invF===n) S.invF=""; save(); render();
 }
 /* 偏りの警告（目安：1銘柄30%・1業種50%） */
 function skewView(){
