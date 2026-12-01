@@ -302,6 +302,7 @@ ul.skew{background:#FFF6E6;border-radius:12px;padding:4px 10px}
 .card .top>div:last-child{flex:none;text-align:right}.card .top>div:first-child{min-width:0}.card .px{white-space:nowrap}
 .hr1>svg{margin:4px 6px 0 auto}.hr1>div:first-child{flex:1}
 .pbrn{display:block;font-size:11.5px;color:#B86E00;font-weight:700;margin-top:2px}
+.autohelp{margin-top:8px;font-size:12.5px;color:var(--sub)}.autohelp summary{font-weight:800;color:var(--cobalt);cursor:pointer}.autohelp div{margin-top:6px;line-height:1.7;background:#F3F5FA;border-radius:12px;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -841,7 +842,13 @@ function editSheet(id){
   <div class="hint" id="hint"></div>
   <label>買いライン ${st.repoLines?"（kaidoki-codes.txt で決めてる）":""}</label>
   <div class="g3"><input id="e_l1" type="number" inputmode="decimal" value="${st.l1}" ${ro}><input id="e_l2" type="number" inputmode="decimal" value="${st.l2}" ${ro}><input id="e_l3" type="number" inputmode="decimal" value="${st.l3}" ${ro}></div>
-  ${ro?"":`<button class="btn" style="margin-top:8px" onclick="fillAutoLines()">仮のラインを自動で入れる</button>`}
+  ${ro?"":`<button class="btn" style="margin-top:8px" onclick="fillAutoLines()">仮のラインを自動で入れる</button>
+  <div class="hint" id="autowhy" style="display:none"></div>
+  <details class="autohelp"><summary>仮のラインはどう決めてる？</summary><div>
+  ① <b>業種のPER</b>：EPS×業種PER（下限＋2倍／＋1倍／下限）。EPSが無い・赤字・PER50倍超・もう割安な時は、今の株価から −3%／−8%／−13%<br>
+  ② <b>チャートの支え</b>：過去1年で何回か跳ね返された安値が今の株価の1〜30%下にあれば、その1%上に置き直す（だいたいここで決まる）<br>
+  ③ <b>安全装置</b>：1年の安値の97%より下には置かない<br>
+  → 「最近よく跳ね返された値段で拾う、浅めの押し目買い」の目安。深めに待ちたい時は手で直してな</div></details>`}
   <div class="hint" ${ghOn()?'style="display:none"':""}>通知が欲しい時は、この1行を kaidoki-codes.txt に貼ってな（同じコードの行は置き換え）<br><code id="cl">${esc(codesLine(st))}</code>
   <button class="btn" style="margin-top:6px" onclick="copyLine()">この1行をコピー</button></div>
   <label>利確ライン（任意）</label><input id="e_tp" type="number" inputmode="decimal" value="${st.tp||""}">
@@ -872,6 +879,7 @@ function fillAutoLines(){
   if(!tmp.price&&!tmp.eps) return alert("株価かEPSを入れてな");
   if(!tmp.price) tmp.price=Infinity;
   autoLines(tmp); $("#e_l1").value=tmp.l1;$("#e_l2").value=tmp.l2;$("#e_l3").value=tmp.l3;hint();
+  const w=$("#autowhy"); if(w){w.innerHTML=`<b>今回の決め方</b><br>${tmp.autoWhy.map(esc).join("<br>")}<br><span style="color:var(--l2)">※まだ保存してへん。良ければ「保存」を押してな</span>`;w.style.display="block";}
 }
 
 function copyLine(){
@@ -1199,21 +1207,27 @@ function doImport(){
 /* ===== 自動データ（kaidoki-data.json）を取り込む ===== */
 const pushQ=[];
 function autoLines(st){            // 仮のライン：業種PER。もう割安なら今の株価から −3/−8/−13%
-  const s=sec(st.sector), p=+st.price;
-  let L=st.eps?[st.eps*(s.lo+2),st.eps*(s.lo+1),st.eps*s.lo]:null;
-  if(!L||L[0]>p) L=[p*.97,p*.92,p*.87];
+  const s=sec(st.sector), p=+st.price, why=[];
+  const perOk=st.eps>0&&p/st.eps<=50;                     // 利益が小さい（PER50倍超）・赤字はPERで決めない
+  let L=perOk?[st.eps*(s.lo+2),st.eps*(s.lo+1),st.eps*s.lo]:null;
+  if(L&&L[0]<=p) why.push(`① 業種PER（${s.lo+2}・${s.lo+1}・${s.lo}倍）×EPS ${st.eps}円で計算`);
+  else { L=[p*.97,p*.92,p*.87];
+    why.push(!st.eps?"① EPSが無いので、今の株価から −3%・−8%・−13%":!perOk?"① 利益が小さくPERが使えへんので、今の株価から −3%・−8%・−13%":"① 業種PERで見てもう割安なので、今の株価から −3%・−8%・−13%"); }
   // 支え（何回か反発した安値）があれば、その少し上にラインを置く
   const sup=((st.chart&&st.chart.sup)||[]).map(x=>x.p).filter(v=>v<p*0.99&&v>p*0.7);
   if(sup.length){
     L[0]=sup[0]*1.01;
     L[1]=sup[1]?sup[1]*1.01:L[0]*0.95;
     L[2]=sup[2]&&sup[2]<L[1]*0.98?sup[2]*1.01:L[1]*0.95;
+    why.push(`② チャートの支え（何回か跳ね返された安値 ${sup.slice(0,3).map(v=>yen(Math.round(v))).join("・")}円）の1%上に置き直した`);
   }
   const lo52=st.chart&&st.chart.lo52;
+  if(lo52&&L.some(v=>v<lo52*0.97)) why.push(`③ 1年の安値 ${yen(Math.round(lo52))}円より大きく下には置かへん`);
   if(lo52) L=L.map(v=>Math.max(v,lo52*0.97));          // 1年の安値より大きく下には置かない
   if(L[2]>=L[1]) L[2]=L[1]*0.97; if(L[1]>=L[0]) L[1]=L[0]*0.97;
   const r=v=>v>=1000?Math.round(v/10)*10:Math.round(v);
   [st.l1,st.l2,st.l3]=L.map(r);
+  st.autoWhy=why;
 }
 async function loadAuto(){
   try{
