@@ -159,7 +159,7 @@ def fetch_quote(code, errors):
         calc = round(ni / sh, 2) if ni and sh and ni > 0 else None
         near = lambda a, b: a and b and 0.5 <= a / b <= 2
         ref = calc or tr
-        if f and ref and not near(f, ref):
+        if f and f > 0 and ref and not near(f, ref):
             out["epsFix"] = f"予想EPS {f:g} が実績とかけ離れてたので使わへん"
             f = None
         if tr and calc and not near(tr, calc):
@@ -169,6 +169,9 @@ def fetch_quote(code, errors):
             tr = calc
         eps, etype = (f, "予想") if f else (tr, "実績")
         price = out.get("price")
+        if eps is not None and eps <= 0:      # 赤字はエラーやない。PERは出さずに「赤字」と表示する
+            out["epsLoss"], out["epsType"] = True, etype
+            eps = None
         # 株式分割の前のEPSが残ってることがあるので、PERがありえへん時は分割比率で割り戻す
         if eps and price and price / eps < 4:
             try:
