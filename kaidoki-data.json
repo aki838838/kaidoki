@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02 00:17",
+ "updated": "2026-12-02 00:36",
  "stocks": {
   "1959": {
    "price": 7775.0,
@@ -7044,10 +7044,23 @@
      "26/11"
     ]
    },
-   "lines": [],
+   "lines": [
+    1630.0,
+    1560.0,
+    1450.0
+   ],
    "cal": false,
    "hold": false,
-   "watch": true
+   "watch": true,
+   "lineSet": [
+    1630.0,
+    1560.0,
+    1450.0
+   ],
+   "lineEps": 28.7,
+   "lineEpsType": "予想",
+   "hit": 2,
+   "reviewSent": false
   }
  },
  "state": {
