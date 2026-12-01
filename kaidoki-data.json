@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02 00:36",
+ "updated": "2026-12-02 00:49",
  "stocks": {
   "1959": {
    "price": 7775.0,
@@ -295,8 +295,8 @@
    "price": 6188.0,
    "date": "2026-12-01",
    "asof": "15:30",
-   "eps": 198.76,
-   "epsType": "予想",
+   "eps": 401.39,
+   "epsType": "実績",
    "div": 140.0,
    "lines": [
     5330.0,
@@ -576,7 +576,8 @@
    "cal": false,
    "fyEnd": 3,
    "hold": false,
-   "watch": true
+   "watch": true,
+   "epsFix": "予想EPS 198.76 が実績とかけ離れてたので使わへん"
   },
   "1942": {
    "price": 4998.0,
@@ -878,9 +879,9 @@
    "price": 702.0,
    "date": "2026-12-01",
    "asof": "15:30",
-   "epsFix": "分割補正 ÷5",
-   "eps": 111.6,
-   "epsType": "予想",
+   "epsFix": "予想EPS 557.98 が実績とかけ離れてたので使わへん",
+   "eps": 68.99,
+   "epsType": "実績",
    "div": 24.0,
    "lines": [
     664.0,
@@ -1450,7 +1451,9 @@
    "prev": 535.0,
    "cal": false,
    "hold": false,
-   "watch": true
+   "watch": true,
+   "epsFix": "予想EPS 19.7 が実績とかけ離れてたので使わへん",
+   "epsBad": true
   },
   "2337": {
    "name": "いちご",
@@ -2591,8 +2594,8 @@
    "price": 1251.0,
    "date": "2026-12-01",
    "asof": "15:30",
-   "eps": 99.47,
-   "epsType": "予想",
+   "eps": 263.35,
+   "epsType": "実績",
    "earn": "2027-02-10",
    "div": 38.0,
    "kenri": "2027-03-29",
@@ -2864,7 +2867,8 @@
    "lines": [],
    "cal": true,
    "hold": true,
-   "watch": false
+   "watch": false,
+   "epsFix": "予想EPS 99.47 が実績とかけ離れてたので使わへん"
   },
   "5602": {
    "name": "栗本鐵工所",
@@ -3148,8 +3152,8 @@
    "price": 3963.0,
    "date": "2026-12-01",
    "asof": "15:30",
-   "eps": 336.13,
-   "epsType": "予想",
+   "eps": 1235.91,
+   "epsType": "実績",
    "earn": "2027-02-10",
    "div": 116.0,
    "kenri": "2027-03-29",
@@ -3417,7 +3421,8 @@
    "lines": [],
    "cal": true,
    "hold": true,
-   "watch": false
+   "watch": false,
+   "epsFix": "予想EPS 336.13 が実績とかけ離れてたので使わへん"
   },
   "7505": {
    "name": "扶桑電通",
@@ -4811,9 +4816,9 @@
    "price": 1402.0,
    "date": "2026-12-01",
    "asof": "15:30",
-   "epsFix": "分割補正 ÷5",
-   "eps": 114.52,
-   "epsType": "予想",
+   "epsFix": "予想EPS 572.6 が実績とかけ離れてたので使わへん",
+   "eps": 212.77,
+   "epsType": "実績",
    "earn": "2027-02-04",
    "div": 55.0,
    "kenri": "2027-03-29",
@@ -5093,8 +5098,8 @@
    "price": 5709.0,
    "date": "2026-12-01",
    "asof": "15:30",
-   "eps": 371.64,
-   "epsType": "予想",
+   "eps": 861.05,
+   "epsType": "実績",
    "earn": "2027-02-08",
    "div": 175.9,
    "kenri": "2027-03-29",
@@ -5363,7 +5368,8 @@
    "lines": [],
    "cal": true,
    "hold": true,
-   "watch": false
+   "watch": false,
+   "epsFix": "予想EPS 371.64 が実績とかけ離れてたので使わへん"
   },
   "9142": {
    "name": "九州旅客鉄道",
@@ -6775,8 +6781,8 @@
    "price": 1630.0,
    "date": "2026-12-01",
    "asof": "15:30",
-   "eps": 28.7,
-   "epsType": "予想",
+   "eps": 133.23,
+   "epsType": "実績",
    "div": 58.0,
    "kenri": "2027-01-27",
    "kenriEst": false,
@@ -7060,7 +7066,8 @@
    "lineEps": 28.7,
    "lineEpsType": "予想",
    "hit": 2,
-   "reviewSent": false
+   "reviewSent": false,
+   "epsFix": "予想EPS 28.7 が実績とかけ離れてたので使わへん"
   }
  },
  "state": {
@@ -7076,5 +7083,7 @@
   },
   "tdnetPrev": "2026-12-02"
  },
- "errors": []
+ "errors": [
+  "2138: EPSが怪しいので使わへん（PER -14.6倍）"
+ ]
 }
