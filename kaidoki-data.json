@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02 12:20",
+ "updated": "2026-12-02 12:33",
  "stocks": {
   "1959": {
    "price": 7822.0,
@@ -291,7 +291,8 @@
    "fyEnd": 3,
    "hold": false,
    "watch": true,
-   "bps": 5126.64
+   "bps": 5126.64,
+   "disc": {}
   },
   "1944": {
    "price": 6241.0,
@@ -1165,7 +1166,30 @@
    "lineEpsType": "予想",
    "hit": 0,
    "reviewSent": false,
-   "bps": 1107.91
+   "bps": 1107.91,
+   "disc": {
+    "revise": {
+     "at": "2026-11-06 15:30",
+     "date": "2026-11-06",
+     "title": "子会社の2027年３月期第２四半期業績予想と実績値との差異に関するお知らせ",
+     "url": "https://www.release.tdnet.info/inbs/140120261028558391.pdf",
+     "dir": ""
+    },
+    "tanshin": {
+     "at": "2026-11-05 15:30",
+     "date": "2026-11-05",
+     "title": "2027年3月期第2四半期（中間期）決算短信〔ＩＦＲＳ〕（連結）",
+     "url": "https://www.release.tdnet.info/inbs/140120261028558367.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-05 15:30",
+    "date": "2026-11-05",
+    "title": "2027年3月期第2四半期（中間期）決算短信〔ＩＦＲＳ〕（連結）",
+    "url": "https://www.release.tdnet.info/inbs/140120261028558367.pdf",
+    "dir": ""
+   }
   },
   "2138": {
    "name": "クルーズ",
@@ -1455,7 +1479,23 @@
    "epsFix": "予想EPS 19.7 が実績とかけ離れてたので使わへん",
    "epsBad": true,
    "epsLoss": true,
-   "bps": 902.2
+   "bps": 902.2,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-11 15:30",
+     "date": "2026-11-11",
+     "title": "2027年３月期 第２四半期（中間期）決算短信〔日本基準〕（連結）",
+     "url": "https://www.release.tdnet.info/inbs/140120261111573408.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-11 15:30",
+    "date": "2026-11-11",
+    "title": "2027年３月期 第２四半期（中間期）決算短信〔日本基準〕（連結）",
+    "url": "https://www.release.tdnet.info/inbs/140120261111573408.pdf",
+    "dir": ""
+   }
   },
   "2337": {
    "name": "いちご",
@@ -1734,7 +1774,8 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 294.13
+   "bps": 294.13,
+   "disc": {}
   },
   "2914": {
    "name": "日本たばこ産業",
@@ -2022,7 +2063,23 @@
    "lineEpsType": "予想",
    "hit": 0,
    "reviewSent": false,
-   "bps": 2321.1
+   "bps": 2321.1,
+   "disc": {
+    "revise": {
+     "at": "2026-11-19 15:30",
+     "date": "2026-11-19",
+     "title": "通期連結業績予想及び配当予想の修正に関するお知らせ",
+     "url": "https://www.release.tdnet.info/inbs/140120261119583442.pdf",
+     "dir": ""
+    },
+    "divrev": {
+     "at": "2026-11-19 15:30",
+     "date": "2026-11-19",
+     "title": "通期連結業績予想及び配当予想の修正に関するお知らせ",
+     "url": "https://www.release.tdnet.info/inbs/140120261119583442.pdf",
+     "dir": ""
+    }
+   }
   },
   "4063": {
    "name": "信越化学工業",
@@ -2301,7 +2358,8 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 2485.24
+   "bps": 2485.24,
+   "disc": {}
   },
   "4956": {
    "name": "コニシ",
@@ -2579,7 +2637,8 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 1502.85
+   "bps": 1502.85,
+   "disc": {}
   },
   "5020": {
    "name": "ＥＮＥＯＳホールディングス",
@@ -2859,7 +2918,37 @@
    "hold": true,
    "watch": false,
    "epsFix": "予想EPS 99.47 が実績とかけ離れてたので使わへん",
-   "bps": 1431.83
+   "bps": 1431.83,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-11 13:00",
+     "date": "2026-11-11",
+     "title": "2027年3月期第2四半期（中間期）決算短信〔IFRS〕（連結）",
+     "url": "https://www.release.tdnet.info/inbs/140120261110571829.pdf",
+     "dir": ""
+    },
+    "revise": {
+     "at": "2026-11-11 13:00",
+     "date": "2026-11-11",
+     "title": "2027年3月期 通期連結業績予想の修正および 当社子会社における減損損失の計上に関するお知らせ",
+     "url": "https://www.release.tdnet.info/inbs/140120261110572360.pdf",
+     "dir": ""
+    },
+    "divrev": {
+     "at": "2026-11-11 13:00",
+     "date": "2026-11-11",
+     "title": "剰余金の配当（中間配当）および期末配当予想の修正に関するお知らせ",
+     "url": "https://www.release.tdnet.info/inbs/140120261111572717.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-11 13:00",
+    "date": "2026-11-11",
+    "title": "2027年3月期第2四半期（中間期）決算短信〔IFRS〕（連結）",
+    "url": "https://www.release.tdnet.info/inbs/140120261110571829.pdf",
+    "dir": ""
+   }
   },
   "5602": {
    "name": "栗本鐵工所",
@@ -3133,7 +3222,23 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 1557.43
+   "bps": 1557.43,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-06 13:40",
+     "date": "2026-11-06",
+     "title": "2027年３月期第２四半期（中間期）決算短信〔日本基準〕(連結)",
+     "url": "https://www.release.tdnet.info/inbs/140120261104564444.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-06 13:40",
+    "date": "2026-11-06",
+    "title": "2027年３月期第２四半期（中間期）決算短信〔日本基準〕(連結)",
+    "url": "https://www.release.tdnet.info/inbs/140120261104564444.pdf",
+    "dir": ""
+   }
   },
   "5711": {
    "name": "三菱マテリアル",
@@ -3413,7 +3518,30 @@
    "hold": true,
    "watch": false,
    "epsFix": "予想EPS 336.13 が実績とかけ離れてたので使わへん",
-   "bps": 6416.58
+   "bps": 6416.58,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-11 15:30",
+     "date": "2026-11-11",
+     "title": "2027年3月期第２四半期（中間期）決算短信［日本基準］（連結）",
+     "url": "https://www.release.tdnet.info/inbs/140120261026555752.pdf",
+     "dir": ""
+    },
+    "revise": {
+     "at": "2026-11-11 15:30",
+     "date": "2026-11-11",
+     "title": "業績予想の修正に関するお知らせ",
+     "url": "https://www.release.tdnet.info/inbs/140120261111573125.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-11 15:30",
+    "date": "2026-11-11",
+    "title": "2027年3月期第２四半期（中間期）決算短信［日本基準］（連結）",
+    "url": "https://www.release.tdnet.info/inbs/140120261026555752.pdf",
+    "dir": ""
+   }
   },
   "7505": {
    "name": "扶桑電通",
@@ -3683,7 +3811,30 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 1662.44
+   "bps": 1662.44,
+   "disc": {
+    "divrev": {
+     "at": "2026-11-11 15:30",
+     "date": "2026-11-11",
+     "title": "剰余金の配当(増配)に関するお知らせ",
+     "url": "https://www.release.tdnet.info/inbs/140120261110572138.pdf",
+     "dir": "up"
+    },
+    "tanshin": {
+     "at": "2026-11-11 15:30",
+     "date": "2026-11-11",
+     "title": "2026年9月期決算短信〔日本基準〕(連結)",
+     "url": "https://www.release.tdnet.info/inbs/140120261110572093.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-11 15:30",
+    "date": "2026-11-11",
+    "title": "2026年9月期決算短信〔日本基準〕(連結)",
+    "url": "https://www.release.tdnet.info/inbs/140120261110572093.pdf",
+    "dir": ""
+   }
   },
   "7513": {
    "name": "コジマ",
@@ -3961,7 +4112,8 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 955.38
+   "bps": 955.38,
+   "disc": {}
   },
   "7727": {
    "name": "オーバル",
@@ -4235,7 +4387,23 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 794.88
+   "bps": 794.88,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-13 16:00",
+     "date": "2026-11-13",
+     "title": "2027年３月期第２四半期（中間期）決算短信〔日本基準〕（連結）",
+     "url": "https://www.release.tdnet.info/inbs/140120261112576679.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-13 16:00",
+    "date": "2026-11-13",
+    "title": "2027年３月期第２四半期（中間期）決算短信〔日本基準〕（連結）",
+    "url": "https://www.release.tdnet.info/inbs/140120261112576679.pdf",
+    "dir": ""
+   }
   },
   "8058": {
    "name": "三菱商事",
@@ -4514,7 +4682,23 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 2673.95
+   "bps": 2673.95,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-04 14:00",
+     "date": "2026-11-04",
+     "title": "2027年3月期 第2四半期（中間期）決算短信〔ＩＦＲＳ〕(連結)",
+     "url": "https://www.release.tdnet.info/inbs/140120261102563183.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-04 14:00",
+    "date": "2026-11-04",
+    "title": "2027年3月期 第2四半期（中間期）決算短信〔ＩＦＲＳ〕(連結)",
+    "url": "https://www.release.tdnet.info/inbs/140120261102563183.pdf",
+    "dir": ""
+   }
   },
   "8173": {
    "name": "Ｊｏｓｈｉｎ",
@@ -4788,7 +4972,23 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 4197.66
+   "bps": 4197.66,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-06 12:00",
+     "date": "2026-11-06",
+     "title": "2027年３月期第２四半期（中間期）決算短信〔日本基準〕(連結)",
+     "url": "https://www.release.tdnet.info/inbs/140120261105566632.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-06 12:00",
+    "date": "2026-11-06",
+    "title": "2027年３月期第２四半期（中間期）決算短信〔日本基準〕(連結)",
+    "url": "https://www.release.tdnet.info/inbs/140120261105566632.pdf",
+    "dir": ""
+   }
   },
   "8425": {
    "name": "みずほリース",
@@ -5064,7 +5264,37 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 1867.79
+   "bps": 1867.79,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-06 15:30",
+     "date": "2026-11-06",
+     "title": "2027年３月期 第２四半期（中間期）決算短信〔日本基準〕（連結）",
+     "url": "https://www.release.tdnet.info/inbs/140120261030561614.pdf",
+     "dir": ""
+    },
+    "revise": {
+     "at": "2026-11-06 15:30",
+     "date": "2026-11-06",
+     "title": "通期連結業績予想の上方修正並びに剰余金の配当（中間配当）および配当予想の修正（増配）に関するお知らせ",
+     "url": "https://www.release.tdnet.info/inbs/140120261030561629.pdf",
+     "dir": "up"
+    },
+    "divrev": {
+     "at": "2026-11-06 15:30",
+     "date": "2026-11-06",
+     "title": "通期連結業績予想の上方修正並びに剰余金の配当（中間配当）および配当予想の修正（増配）に関するお知らせ",
+     "url": "https://www.release.tdnet.info/inbs/140120261030561629.pdf",
+     "dir": "up"
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-06 15:30",
+    "date": "2026-11-06",
+    "title": "2027年３月期 第２四半期（中間期）決算短信〔日本基準〕（連結）",
+    "url": "https://www.release.tdnet.info/inbs/140120261030561614.pdf",
+    "dir": ""
+   }
   },
   "8591": {
    "name": "オリックス",
@@ -5344,7 +5574,23 @@
    "hold": true,
    "watch": false,
    "epsFix": "予想EPS 371.64 が実績とかけ離れてたので使わへん",
-   "bps": 4718.02
+   "bps": 4718.02,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-09 15:30",
+     "date": "2026-11-09",
+     "title": "2027年３月期 第２四半期（中間期）決算短信〔米国基準〕（連結）",
+     "url": "https://www.release.tdnet.info/inbs/140120261102563278.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-09 15:30",
+    "date": "2026-11-09",
+    "title": "2027年３月期 第２四半期（中間期）決算短信〔米国基準〕（連結）",
+    "url": "https://www.release.tdnet.info/inbs/140120261102563278.pdf",
+    "dir": ""
+   }
   },
   "9142": {
    "name": "九州旅客鉄道",
@@ -5619,7 +5865,37 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 3285.59
+   "bps": 3285.59,
+   "disc": {
+    "revise": {
+     "at": "2026-11-04 15:30",
+     "date": "2026-11-04",
+     "title": "「令和8年熊本地震」における損害額及び通期業績予想の修正について",
+     "url": "https://www.release.tdnet.info/inbs/140120261104563515.pdf",
+     "dir": ""
+    },
+    "tanshin": {
+     "at": "2026-11-04 15:30",
+     "date": "2026-11-04",
+     "title": "2027年３月期　第２四半期（中間期）決算短信[日本基準]（連結）",
+     "url": "https://www.release.tdnet.info/inbs/140120261030561630.pdf",
+     "dir": ""
+    },
+    "divrev": {
+     "at": "2026-11-04 15:30",
+     "date": "2026-11-04",
+     "title": "剰余金の配当（中間配当）に関するお知らせ",
+     "url": "https://www.release.tdnet.info/inbs/140120261104563433.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-04 15:30",
+    "date": "2026-11-04",
+    "title": "2027年３月期　第２四半期（中間期）決算短信[日本基準]（連結）",
+    "url": "https://www.release.tdnet.info/inbs/140120261030561630.pdf",
+    "dir": ""
+   }
   },
   "9304": {
    "name": "澁澤倉庫",
@@ -5897,7 +6173,23 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 1254.29
+   "bps": 1254.29,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-09 14:00",
+     "date": "2026-11-09",
+     "title": "2027年３月期　第２四半期（中間期）決算短信〔日本基準〕（連結）",
+     "url": "https://www.release.tdnet.info/inbs/140120261106567544.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-09 14:00",
+    "date": "2026-11-09",
+    "title": "2027年３月期　第２四半期（中間期）決算短信〔日本基準〕（連結）",
+    "url": "https://www.release.tdnet.info/inbs/140120261106567544.pdf",
+    "dir": ""
+   }
   },
   "9432": {
    "name": "ＮＴＴ",
@@ -6172,7 +6464,23 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 122.46
+   "bps": 122.46,
+   "disc": {
+    "tanshin": {
+     "at": "2026-11-04 13:30",
+     "date": "2026-11-04",
+     "title": "2026年度 第2四半期（中間期）決算短信〔IFRS〕（連結）",
+     "url": "https://www.release.tdnet.info/inbs/140120261104563442.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-11-04 13:30",
+    "date": "2026-11-04",
+    "title": "2026年度 第2四半期（中間期）決算短信〔IFRS〕（連結）",
+    "url": "https://www.release.tdnet.info/inbs/140120261104563442.pdf",
+    "dir": ""
+   }
   },
   "6083": {
    "name": "ＥＲＩホールディングス",
@@ -6741,7 +7049,8 @@
    "lineEpsType": "実績",
    "hit": 0,
    "reviewSent": false,
-   "bps": 1064.18
+   "bps": 1064.18,
+   "disc": {}
   },
   "3921": {
    "name": "ネオジャパン",
@@ -7049,7 +7358,35 @@
     "https://www.release.tdnet.info/inbs/140120261201590291.pdf"
    ]
   },
-  "tdnetPrev": "2026-12-02"
+  "tdnetPrev": "2026-12-02",
+  "tdnetBack": true,
+  "tdnetBackCodes": [
+   "1942",
+   "1944",
+   "1959",
+   "2138",
+   "2337",
+   "2914",
+   "3921",
+   "4063",
+   "4956",
+   "5020",
+   "5401",
+   "5602",
+   "5711",
+   "6083",
+   "7505",
+   "7513",
+   "7727",
+   "8058",
+   "8173",
+   "8425",
+   "8591",
+   "8739",
+   "9142",
+   "9304",
+   "9432"
+  ]
  },
  "errors": []
 }
