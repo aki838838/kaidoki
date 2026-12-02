@@ -437,9 +437,12 @@ function render(){
   const near=S.stocks.filter(x=>{const c=status(x).c;return c==="y"||c==="r";}).length;
   const at=S.autoAt?S.autoAt.slice(5).replace("-","/"):"";
   const stale=S.autoAt?bizDaysSince(S.autoAt.slice(0,10)):0;
-  const alerts=(stale>=3?`<span class="alert">⚠ 自動更新が${stale}営業日止まってる。GitHubのActionsを見てな</span>`:"")
+  const big=(S.autoErr||[]).filter(e=>e.startsWith("【要確認】")||e.includes("TDnet"));
+  const alerts=(stale>=2?`<span class="alert">⚠ 自動更新が${stale}営業日止まってる。GitHubのActionsを見てな</span>`
+      :staleData()&&S.autoAt?`<span class="alert" style="background:#FFF0D9;color:#8A5A00;border-color:#FFA51F">⏳ 自動更新が遅れてる（最終 ${at}）。続くならActionsを見てな</span>`:"")
+    +big.map(e=>`<span class="alert" onclick="tab='set';render()">🚨 ${esc(e.replace("【要確認】",""))}</span>`).join("")
     +(S.ghBad?`<span class="alert" onclick="tab='set';render()">⚠ GitHubの鍵が使えへん（タップで作り方）</span>`:"")
-    +(S.autoErr&&S.autoErr.length?`<span class="alert" onclick="tab='set';render()">⚠ 前回の取得でエラーあり（タップで詳細）</span>`:"");
+    +(S.autoErr&&S.autoErr.length>big.length?`<span class="alert" onclick="tab='set';render()">⚠ 前回の取得でエラーあり（タップで詳細）</span>`:"");
   $("#sum").innerHTML=(tab==="hold"?holdSum():tab!=="list"?"":(near?`<b>${near}銘柄</b>がラインに近い`:"ラインに近い銘柄はなし")+(at?`　<span>${at} 更新</span>`:""))+alerts;
   $("#main").innerHTML=tab==="list"?listView():tab==="hold"?holdView():setView();
 }

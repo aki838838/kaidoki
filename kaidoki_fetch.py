@@ -489,6 +489,9 @@ def tdnet_rows(day):
         r = requests.get(f"{TD_BASE}I_list_{page:03d}_{day.strftime('%Y%m%d')}.html", timeout=20,
                          headers={"User-Agent": "Mozilla/5.0 kaidoki"})
         if r.status_code != 200:
+            now = datetime.datetime.now(JST)
+            if page == 1 and day == now.date() and day.weekday() < 5 and now.hour >= 16 and is_biz(day):
+                raise RuntimeError("平日の夕方やのにTDnetの一覧が無い（URLが変わったかも）")
             break
         html, n = r.content.decode("utf-8", "ignore"), 0
         for row in html.split("<tr")[1:]:
@@ -502,6 +505,8 @@ def tdnet_rows(day):
             title = title.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').strip()
             out.append((m.group(1), tm.group(1) if tm else "", title, TD_BASE + t.group(1)))
         if n == 0:
+            if page == 1 and len(html) > 3000:
+                raise RuntimeError("TDnetのページは開けたけど中身が読めへん（ページの作りが変わったかも）")
             break
     return out
 
@@ -629,6 +634,30 @@ def write_ics(stocks, path="kaidoki-earnings.ics"):
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write("\r\n".join(L) + "\r\n")
 
+def health_check(codes, quotes, master, errors):
+    """取得先の仕様が変わった時は1銘柄ずつのエラーでは気づきにくいので、全体の様子をまとめて見る"""
+    n = len(codes)
+    if not n:
+        return
+    miss = lambda k: sum(1 for c in codes if not quotes.get(c, {}).get(k))
+    if miss("price") >= max(2, n * 0.5):
+        errors.insert(0, f"【要確認】{miss('price')}/{n}銘柄で株価が取れへん（Yahooの仕様変更かも）")
+    elif n >= 5 and miss("eps") + sum(1 for c in codes if quotes.get(c, {}).get("epsLoss")) >= n * 0.8:
+        errors.insert(0, f"【要確認】ほとんどの銘柄でEPSが取れへん（Yahooの企業データが変わったかも）")
+    if n >= 5 and miss("div") >= n * 0.9:
+        errors.insert(0, "【要確認】ほとんどの銘柄で配当が取れへん（Yahooの企業データが変わったかも）")
+    if not master:
+        errors.insert(0, "【要確認】東証の銘柄一覧（業種）が取れへん（JPXのページが変わったかも）")
+
+def alert_if_stuck(errors, state):
+    """【要確認】が3回続いたら、1日1回だけスマホに通知する"""
+    big = [e for e in errors if e.startswith("【要確認】")] + [e for e in errors if "TDnet" in e]
+    state["errRuns"] = state.get("errRuns", 0) + 1 if big else 0
+    today = datetime.datetime.now(JST).date().isoformat()
+    if big and state["errRuns"] >= 3 and state.get("errSent") != today:
+        state["errSent"] = today
+        notify("⚠️ かいどきメモの取得がおかしい", "\n".join(big[:3]) + "\nアプリの設定画面のエラーをスクショしてClaudeに送ってな", errors)
+
 def main():
     errors = []
     codes = read_codes()
@@ -650,6 +679,7 @@ def main():
         except Exception as e:
             errors.append(f"{c}: チャート取得 {e}")
     stocks = update(codes, old, master, quotes, errors)
+    health_check(codes, quotes, master, errors)
     try:
         extra_alerts(stocks, old, state, errors)
     except Exception as e:
@@ -666,6 +696,7 @@ def main():
         write_ics(stocks)
     except Exception as e:
         errors.append(f"カレンダー: {e}")
+    alert_if_stuck(errors, state)
     out = {"updated": datetime.datetime.now(JST).strftime("%Y-%m-%d %H:%M"), "stocks": stocks, "state": state, "errors": errors}
     with open("kaidoki-data.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
