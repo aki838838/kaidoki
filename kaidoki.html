@@ -318,6 +318,19 @@ ul.skew{background:#FFF6E6;border-radius:12px;padding:4px 10px}
 .tanshin .dr b{margin-left:6px;font-size:11px;padding:1px 7px;border-radius:999px;background:#fff}.tanshin .dr b.up{color:#14875F}.tanshin .dr b.dn{color:#D8402A}
 .tanshin .dr em{margin-left:6px;font-style:normal;font-size:11px;color:var(--sub)}
 .tanshin .gone{flex:none;font-size:10.5px;color:var(--sub);max-width:70px;text-align:right;line-height:1.3}
+.epill{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:8px 14px;border-radius:16px;background:#E8EEFF;color:var(--cobalt);font-weight:800}
+.epill>span{font-size:12.5px}.epill b{font-family:var(--num);font-size:20px;color:var(--ink)}.epill b small{font-family:var(--jp);font-size:11px;color:var(--sub);margin-left:4px}
+.epill em{margin-left:auto;font-style:normal;font-size:14px}
+.epill.soon{background:#FFF0D9;color:#B86E00}.epill.now{background:#FFE3DC;color:#C93B22;box-shadow:0 0 0 2px #FF8C73 inset}
+.epill.sm{display:inline-flex;margin:0;padding:2px 9px;border-radius:999px;font-size:11.5px;gap:4px}.epill.sm.now{box-shadow:none}
+.ribbon{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-4px 0 10px}
+.rb{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;background:#E8EEFF;color:var(--cobalt);border:2px solid currentColor}
+.rb small{font-family:var(--num);font-size:11px;opacity:.8}.rb.up{background:#E3F5EA;color:#14875F}.rb.dn{background:#FFE3DC;color:#D8402A}.rb.w{background:#FFF0D9;color:#B86E00}
+.ribbon button,.board .bl button{border:none;background:none;color:var(--sub);font-weight:800;font-size:12px;text-decoration:underline;margin-left:auto}
+.slim .ribbon{margin:0 0 4px}.slim .rb{font-size:11.5px;padding:2px 8px}
+.board{background:var(--paper);border:2px solid var(--ink);border-radius:20px;box-shadow:0 3px 0 var(--ink);padding:10px 14px;margin:0 0 16px}
+.board .bh{font-weight:800;font-size:13px;margin:4px 0}.board .bl{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed var(--hair);flex-wrap:wrap}
+.board .bn{font-weight:800;font-size:14px}.board .rb{font-size:12px;padding:3px 10px}
 </style>
 </head>
 <body>
@@ -370,7 +383,7 @@ try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
 if(!S) S={stocks:SEED,rules:DEFAULT_RULES};
 S.sectors=S.sectors&&S.sectors.length>20?S.sectors:DEFAULT_SECTORS;
 S.hidden=S.hidden||[];
-S.hold=S.hold||[]; S.q=S.q||{}; S.invs=S.invs||["光通信","カナメ"]; S.invMap=S.invMap||{}; S.fav=S.fav||{}; S.sumMap=S.sumMap||{}; S.pieBy=S.pieBy||"stock";
+S.hold=S.hold||[]; S.q=S.q||{}; S.invs=S.invs||["光通信","カナメ"]; S.invMap=S.invMap||{}; S.fav=S.fav||{}; S.sumMap=S.sumMap||{}; S.seenDisc=S.seenDisc||{}; S.pieBy=S.pieBy||"stock";
 S.stocks.forEach((st,i)=>{st.id=st.id||"s"+i+Date.now();st.done=st.done||[false,false,false];st.code=String(st.code||"").toUpperCase();});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 save();
@@ -449,6 +462,7 @@ function listView(){
   let h=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 16px"><details class="rules" style="margin:0;flex:1"><summary>じぶんルールを見る</summary><div>${esc(S.rules)}</div></details>
     <button class="calopen" onclick="calSheet()">📅 カレンダー（${calCount()}）</button></div>`;
   if(!S.stocks.length) return h+`<div class="empty">右下の＋か kaidoki-codes.txt から銘柄を足してな</div>`;
+  h+=noticeBoard(S.stocks.map(x=>x.code));
   h+=invFilter(S.stocks.map(x=>x.code));
   const arr=S.stocks.filter(st=>!S.invF||(S.invF==="★"?S.fav[st.code]:invOf(st.code).includes(S.invF))).map(st=>({st,s:status(st)})).sort((a,b)=>a.s.k-b.s.k||(S.fav[b.st.code]?1:0)-(S.fav[a.st.code]?1:0));
   if(!arr.length) return h+`<div class="empty">${S.invF==="★"?"本命はまだ無い。カードの☆を押したら本命になるで":`「${esc(S.invF)}」のタグが付いた銘柄はまだ無い。編集画面でタグを付けてな`}</div>`;
@@ -457,8 +471,8 @@ function listView(){
   const big=arr.filter(isBig), far=arr.filter(x=>!isBig(x));
   for(const {st,s} of big) h+=bigCard(st,s);
   const slimRow=({st,s})=>`<div class="slim ${s.c}" onclick="delete S.collapsed['${st.id}'];expanded['${st.id}']=1;save();render()">
-      <div style="min-width:0">${favBtn(st.code)}<span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>${invBadges(st.code)}${(()=>{const e=earnInfo(st);const k=st.kenri?Math.round((new Date(st.kenri)-new Date(today()))/86400000):-1;
-        const b=[e&&e.d>=0&&e.d<=14?`<span class="sl-earn" style="margin-left:0">📅 決算あと${e.d}日</span>`:"",k>=0&&k<=14?`<span class="sl-earn" style="margin-left:0;background:#E3F5EA;color:#1C7A55">💰 権利付き最終日あと${k}日</span>`:""].filter(Boolean);
+      <div style="min-width:0">${discRibbon(st.code)}${favBtn(st.code)}<span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>${invBadges(st.code)}${(()=>{const e=earnInfo(st);const k=st.kenri?Math.round((new Date(st.kenri)-new Date(today()))/86400000):-1;
+        const b=[earnPill(st.code,st,true),k>=0&&k<=14?`<span class="sl-earn" style="margin-left:0;background:#E3F5EA;color:#1C7A55">💰 権利付き最終日あと${k}日</span>`:""].filter(Boolean);
         return b.length?`<div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">${b.join("")}</div>`:"";})()}</div>
       <div style="margin-left:auto">${spark(st)}</div>
       <div class="dist" style="margin-left:0"><b>${yen(st.price)}</b>${s.t}</div></div>`;
@@ -549,17 +563,60 @@ function lineEval(st){
   return out;
 }
 /* ② 決算日 */
+const WD="日月火水木金土";
+const dayDiff=d=>Math.round((new Date(d)-new Date(today()))/86400000);
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8,10)}（${WD[new Date(d).getDay()]}）`;
+/* 次の決算日：Yahooの日付が無ければ、前回の短信のだいたい3か月後を「目安」にする */
+function earnOf(code,st){
+  const q=S.q[code]||{}, real=(st&&st.earn)||q.earn;
+  if(real&&dayDiff(real)>=-2) return {date:real,est:false};
+  const t=(q.disc&&q.disc.tanshin)||q.tanshin; if(!t) return null;
+  let x=new Date(t.date); do{x=new Date(x.getTime()+91*86400000);}while(dayDiff(x.toISOString().slice(0,10))<-2);
+  return {date:x.toISOString().slice(0,10),est:true};
+}
 function earnInfo(st){
-  if(!st.earn) return null;
-  const d=Math.round((new Date(st.earn)-new Date(today()))/86400000);
-  if(d<-2) return null;
-  return {d,txt:`決算 ${st.earn.slice(5).replace("-","/")}`+(d>0?`（あと${d}日）`:d===0?"（今日）":"（発表直後）")};
+  const e=earnOf(st.code,st); if(!e) return null;
+  const d=dayDiff(e.date);
+  return {d,date:e.date,est:e.est,txt:`決算 ${e.date.slice(5).replace("-","/")}${e.est?"ごろ":""}`+(d>0?`（あと${d}日）`:d===0?"（今日）":"（発表直後）")};
+}
+function earnPill(code,st,small){
+  const e=st?earnInfo(st):(()=>{const x=earnOf(code);return x?{d:dayDiff(x.date),date:x.date,est:x.est}:null;})(); if(!e) return "";
+  const cls=e.d<=3?"now":e.d<=14?"soon":"";
+  const when=e.d>0?`あと${e.d}日`:e.d===0?"今日":"発表直後";
+  return small?`<span class="epill sm ${cls}">📅 ${md(e.date)}${e.est?"ごろ":""} ${when}</span>`
+    :`<div class="epill ${cls}"><span>📅 次の決算</span><b>${md(e.date)}${e.est?"<small>ごろ（目安）</small>":""}</b><em>${when}</em></div>`;
+}
+/* 新しく出た開示（14日以内・まだ「見た」を押してない） */
+function newDisc(code){
+  const q=S.q[code]||{}, disc=q.disc||{}, out=[];
+  [["tanshin"],["revise"],["divrev"]].forEach(([k])=>{const x=disc[k]; if(!x||dayDiff(x.date)<-14) return;
+    const key=`${code}:${k}:${x.date}`; if(S.seenDisc[key]) return;
+    const w=(DIRW[k]||{})[x.dir];
+    const lb=k==="tanshin"?["📄 決算短信が出たで",""]:w?[(w[1]==="up"?"🔺 ":"🔻 ")+w[0],w[1]]:k==="revise"?["📈 業績予想を修正（上か下かはPDFで）","w"]:["💰 配当予想を修正（中身はPDFで）","w"];
+    out.push({key,lb:lb[0],cls:lb[1],url:x.url,date:x.date});});
+  return out;
+}
+function seeDisc(code){ newDisc(code).forEach(x=>S.seenDisc[x.key]=1); save(); render(); }
+function discRibbon(code){
+  const n=newDisc(code); if(!n.length) return "";
+  return `<div class="ribbon" onclick="event.stopPropagation()">${n.map(x=>`<a class="rb ${x.cls}" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.lb)}<small>${esc(x.date.slice(5).replace("-","/"))}</small></a>`).join("")}<button onclick="seeDisc('${code}')">見た</button></div>`;
+}
+/* タブの一番上：決算が近い銘柄と、新着の開示をまとめて出す */
+function noticeBoard(codes){
+  const uniq=[...new Set(codes)];
+  const ne=uniq.map(c=>({c,e:earnOf(c,watchOf(c))})).filter(x=>x.e&&dayDiff(x.e.date)>=-1&&dayDiff(x.e.date)<=14).sort((a,b)=>a.e.date<b.e.date?-1:1);
+  const nd=uniq.flatMap(c=>newDisc(c).map(x=>({...x,c})));
+  if(!ne.length&&!nd.length) return "";
+  return `<div class="board">
+    ${nd.length?`<div class="bh">🆕 新着の開示</div>${nd.map(x=>`<div class="bl"><span class="bn">${esc(hName(x.c))}</span><a class="rb ${x.cls}" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.lb)}</a><button onclick="seeDisc('${x.c}')">見た</button></div>`).join("")}`:""}
+    ${ne.length?`<div class="bh">📅 2週間以内の決算</div>${ne.map(x=>`<div class="bl"><span class="bn">${esc(hName(x.c))}${held(x.c)?'<span class="ac toku" style="margin-left:4px">持ち株</span>':""}</span>${earnPill(x.c,watchOf(x.c),true)}</div>`).join("")}`:""}
+  </div>`;
 }
 function earnBlock(st){
   const e=earnInfo(st); if(!e) return "";
   const cls=e.d<=7?"now":e.d<=14?"soon":"";
   const msg=e.d<0?"発表された直後。中身を確認してな":e.d<=7?"決算を見てからでもええかも":e.d<=14?"決算が近い。大きく動くかも":"";
-  return `<div class="earn ${cls}"><span class="ic">📅</span><div><div class="s">次の決算</div><div class="d">${esc(st.earn.slice(5).replace("-","/"))}</div></div>
+  return `<div class="earn ${cls}"><span class="ic">📅</span><div><div class="s">次の決算${e.est?"（前回の短信から見た目安）":""}</div><div class="d">${esc(e.date.slice(5).replace("-","/"))}</div></div>
     <div class="r">${e.d>0?`あと <span style="font-family:var(--num);font-size:20px">${e.d}</span> 日`:e.d===0?"今日":"直後"}${msg?`<div style="font-weight:700;color:var(--sub);margin-top:2px">${msg}</div>`:""}</div></div>
     <button class="calbtn ${st.cal?"on":""}" onclick="toggleCal('${st.id}')">${st.cal?"✓ Googleカレンダーに入れてる（タップで外す）":"＋ Googleカレンダーに入れる"}</button>`;
 }
@@ -635,12 +692,14 @@ function bigCard(st,s){
   const mgLine=m?`信用買い残は<b style="color:${TAGS[m.v][1]}">${TAGS[m.v][0]}</b>（${m.age<=0?"今日":m.age+"日前"}に確認）`
     :near?`買う前に信用残も見といてな`:"";
   return `<div class="card">
+    ${discRibbon(st.code)}
     <div class="top">
       <div>${favBtn(st.code)}<span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>
         <div class="meta">${invOf(st.code).length?`<div style="margin:2px 0 3px">${invBadges(st.code).replace(/margin-left:6px/g,"")}</div>`:""}${esc(st.sector||"業種は取得中")}　${st.epsLoss&&!st.eps?`PER —（${st.epsLossType==='予想'?'赤字予想':'前期赤字'}）`:`PER ${per}倍`}${pbrNote(st)}　利回り ${yld}%${pbrNote(st,1)}</div></div>
       <div><a class="px" href="${yahoo(st.code)}" target="_blank" rel="noopener">${yen(st.price)}<span>円</span></a>
         <div class="pd">${st.pdate?(st.pdate===today()&&st.asof?esc(st.asof)+"時点":esc(st.pdate.slice(5).replace("-","/"))+" "+ago(st.pdate)):""}</div></div>
     </div>
+    ${earnPill(st.code,st)}
     <div class="memo ${st.why?"":"blank"}" onclick="memoSheet('${st.id}')">${st.why?`<b>💬 なんで買いたいか</b><span>${esc(st.why)}</span>`:"💬 なんで買いたいか、メモする"}</div>
     <div class="state ${s.c}">${s.t}</div>
     ${flags?`<div class="flags">${flags}</div>`:""}
@@ -985,7 +1044,7 @@ function holdView(){
   if(!S.hold.length) return `<div class="panel" style="text-align:center"><div style="font-size:15px;font-weight:800;margin-bottom:6px">持ってる株を入れよか</div>
     <div class="hint" style="text-align:left">証券アプリの保有一覧のスクショをClaudeに渡したら、貼り付け用の文字にして返すで。それを「📸 まとめて入力」に貼るだけ。<br>株数や金額はこのスマホの中だけに保存する（GitHubにはコードだけ）。</div>${tools}</div>`;
   const t=hTotals(), parts=pieData(), total=parts.reduce((a,b)=>a+b.v,0);
-  let h=bk+`<div class="panel hsum">
+  let h=bk+noticeBoard(S.hold.map(x=>x.code))+`<div class="panel hsum">
     <div class="hs-top"><div><div class="hs-l">評価額</div><div class="hs-v">${yen(Math.round(t.val))}<small>円</small></div></div>
       <div style="text-align:right"><div class="hs-l">含み損益</div><div class="hs-pl ${plc(t.pl)}">${signed(t.pl,"円")}<small>${t.cost?pc(t.pl/t.cost*100):""}</small></div></div></div>
     ${t.priced?"":`<div class="hint" style="margin-top:8px">株価がまだ無い銘柄は取得額で数えてる（数分で入るで）</div>`}
@@ -1008,8 +1067,8 @@ function holdView(){
   const rows=S.hold.map(x=>({h:x,r:hCalc(x)})).sort((a,b)=>b.r.val-a.r.val);
   h+=rows.map(({h:x,r})=>{
     const e=r.earn?Math.round((new Date(r.earn)-new Date(today()))/86400000):-1, k=r.kenri?Math.round((new Date(r.kenri)-new Date(today()))/86400000):-1;
-    const badges=[e>=0&&e<=14?`<span class="sl-earn" style="margin-left:0">📅 決算あと${e}日</span>`:"",k>=0&&k<=30?`<span class="sl-earn" style="margin-left:0;background:#E3F5EA;color:#1C7A55">💰 権利付き最終日あと${k}日${r.kenriEst?"（目安）":""}</span>`:""].filter(Boolean).join("");
-    return `<div class="hrow" onclick="holdSheet('${x.id}')">
+    const badges=[earnPill(x.code,watchOf(x.code),true),k>=0&&k<=30?`<span class="sl-earn" style="margin-left:0;background:#E3F5EA;color:#1C7A55">💰 権利付き最終日あと${k}日${r.kenriEst?"（目安）":""}</span>`:""].filter(Boolean).join("");
+    return `<div class="hrow" onclick="holdSheet('${x.id}')">${discRibbon(x.code)}
       <div class="hr1"><div style="min-width:0">${S.fav[x.code]?'<span class="star on" style="cursor:default">★</span>':""}<span class="nm">${esc(hName(x.code))}</span><span class="cd">${esc(x.code)}</span><span class="ac ${x.acct==="NISA"?"nisa":"toku"}">${x.acct==="NISA"?"NISA":"特定"}</span>${invBadges(x.code)}</div>
         ${spark({chart:(S.q[x.code]||{}).chart||(watchOf(x.code)||{}).chart})}<div class="hp"><b>${r.p?yen(r.p):"株価待ち"}</b>${r.day!==null?`<small class="${plc(r.day)}">${pc(r.day)}</small>`:""}</div></div>
       <div class="hr2"><span>${yen(r.n)}株 × ${yen(r.c)}円</span><span class="${plc(r.pl)}">${r.p?`${signed(r.pl,"円")}（${pc(r.plp)}）`:""}</span></div>
@@ -1151,7 +1210,6 @@ function sumDel(code){ if(!confirm("まとめを消す？"))return; delete S.sum
 /* 畳んだ中身の「見出し」：大事な日付と開示だけチップで見せる */
 function chipRow(st){
   const q=S.q[st.code]||{}, disc=q.disc||{}, c=[], dd=d=>Math.round((new Date(d)-new Date(today()))/86400000);
-  const e=earnInfo(st); if(e) c.push([`📅 決算 ${e.d<=0?"今日":"あと"+e.d+"日"}`,e.d<=7?"hot":""]);
   if(st.kenri&&dd(st.kenri)>=0) c.push([`💰 権利 あと${dd(st.kenri)}日`,dd(st.kenri)<=14?"grn":""]);
   [["revise","業績修正"],["divrev","配当修正"]].forEach(([k,lb])=>{const x=disc[k]; if(x&&dd(x.date)>=-45){const w=(DIRW[k]||{})[x.dir]; c.push([`${w?w[0]:lb} ${x.date.slice(5).replace("-","/")}`,w?w[1]:""]);}});
   const t=disc.tanshin||q.tanshin; if(t&&dd(t.date)>=-14) c.push([`📄 短信 ${t.date.slice(5).replace("-","/")}`,""]);
