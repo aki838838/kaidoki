@@ -505,6 +505,59 @@ def tdnet_rows(day):
             break
     return out
 
+# 種類ごとに「いちばん新しい開示」をずっと覚えておく（TDnetは約1か月で消えるけど、ここには残る）
+DISC_KINDS = [
+    ("tanshin", lambda t: "決算短信" in t),
+    ("revise", lambda t: "業績予想" in t or "業績修正" in t or ("予想" in t and "修正" in t and "配当" not in t)),
+    ("divrev", lambda t: "配当予想" in t or "剰余金の配当" in t or "増配" in t or "減配" in t or "復配" in t),
+    ("report", lambda t: "報告書" in t and ("有価証券" in t or "半期" in t or "四半期" in t)),
+]
+
+def disc_dir(kind, title):
+    """上方/下方・増配/減配を表題から読む（書いてない時は空。中身はPDFで確認）"""
+    if kind == "revise":
+        if any(k in title for k in ("上方", "増額")): return "up"
+        if any(k in title for k in ("下方", "減額")): return "down"
+    if kind == "divrev":
+        if any(k in title for k in ("増配", "復配", "記念配当", "特別配当")): return "up"
+        if any(k in title for k in ("減配", "無配")): return "down"
+    return ""
+
+def keep_tanshin(d, day, tm, title, url):
+    if "訂正" in title:
+        return
+    key = f"{day.isoformat()} {tm}"
+    disc = d.setdefault("disc", {})
+    for kind, hit in DISC_KINDS:
+        if not hit(title):
+            continue
+        if not disc.get(kind) or disc[kind].get("at", "") <= key:
+            disc[kind] = {"at": key, "date": day.isoformat(), "title": title, "url": url, "dir": disc_dir(kind, title)}
+    if "tanshin" in disc:
+        d["tanshin"] = disc["tanshin"]
+
+def tdnet_backfill(stocks, state, errors, rows_for=tdnet_rows, today=None):
+    """TDnetに残ってる過去30日ちょっとをさかのぼる。初回と、新しく足した銘柄の時だけ"""
+    done = set(state.get("tdnetBackCodes") or ([] if not state.get("tdnetBack") else list(stocks)))
+    todo = {c: d for c, d in stocks.items() if c not in done}
+    if not todo:
+        state["tdnetBackCodes"] = sorted(set(stocks) | done)
+        return
+    today = today or datetime.datetime.now(JST).date()
+    for i in range(1, 32):
+        day = today - datetime.timedelta(days=i)
+        if day.weekday() >= 5:
+            continue
+        try:
+            for code, tm, title, url in rows_for(day):
+                if code in todo:
+                    keep_tanshin(todo[code], day, tm, title, url)
+        except Exception as e:
+            errors.append(f"開示のさかのぼり {day}: {e}")
+            return
+    state["tdnetBack"] = True
+    state["tdnetBackCodes"] = sorted(set(stocks) | done)
+
 def tdnet_alerts(stocks, state, errors, now=None, send=notify, rows_for=tdnet_rows):
     now = now or datetime.datetime.now(JST)
     today = now.date()
@@ -525,7 +578,12 @@ def tdnet_alerts(stocks, state, errors, now=None, send=notify, rows_for=tdnet_ro
             d = stocks.get(code)
             if not d:
                 continue
+            keep_tanshin(d, day, tm, title, url)
             icon = next((ic for k, ic in TD_KEYS if k in title), None)
+            kind = next((k for k, hit in DISC_KINDS if hit(title)), "")
+            dr = disc_dir(kind, title)
+            if icon and dr:
+                icon = {"up": "🔺", "down": "🔻"}[dr] + icon
             if not icon or url in got:
                 continue
             got.append(url)
@@ -596,6 +654,10 @@ def main():
         extra_alerts(stocks, old, state, errors)
     except Exception as e:
         errors.append(f"おまけ通知: {e}")
+    try:
+        tdnet_backfill(stocks, state, errors)
+    except Exception as e:
+        errors.append(f"短信のさかのぼり: {e}")
     try:
         tdnet_alerts(stocks, state, errors)
     except Exception as e:
