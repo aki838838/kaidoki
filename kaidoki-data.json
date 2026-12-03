@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03 17:22",
+ "updated": "2026-12-04 08:05",
  "stocks": {
   "1959": {
    "price": 7953.0,
@@ -2654,7 +2654,7 @@
    "price": 1267.0,
    "date": "2026-12-03",
    "asof": "15:30",
-   "eps": 269.17,
+   "eps": 263.35,
    "epsType": "実績",
    "earn": "2027-02-10",
    "div": 38.0,
@@ -3557,7 +3557,7 @@
    "price": 1663.0,
    "date": "2026-12-03",
    "asof": "15:30",
-   "eps": 291.41,
+   "eps": 296.76,
    "epsType": "実績",
    "div": 136.0,
    "kenri": "2027-03-29",
@@ -9169,15 +9169,13 @@
  "state": {
   "summary": "2026-12-03",
   "tdnet": {
-   "2026-12-02": [
-    "https://www.release.tdnet.info/inbs/140120261201590291.pdf"
-   ],
    "2026-12-03": [
     "https://www.release.tdnet.info/inbs/140120261202590741.pdf",
     "https://www.release.tdnet.info/inbs/140120261202590830.pdf"
-   ]
+   ],
+   "2026-12-04": []
   },
-  "tdnetPrev": "2026-12-03",
+  "tdnetPrev": "2026-12-04",
   "tdnetBack": true,
   "tdnetBackCodes": [
    "1605",
