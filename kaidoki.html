@@ -307,8 +307,11 @@ ul.skew{background:#FFF6E6;border-radius:12px;padding:4px 10px}
 .tanshin .th{display:flex;gap:10px;align-items:flex-start}.tanshin .th>span{font-size:22px;line-height:1.2}
 .tanshin .s{font-size:12px;color:var(--sub);font-weight:700}.tanshin .t{font-size:13px;font-weight:700;line-height:1.5;word-break:break-all}
 .tanshin .tb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.tanshin .tb .calbtn{width:auto;margin:0;padding:4px 10px;background:#fff;border-radius:999px;text-decoration:none;font-size:12.5px}
-.sumbox{margin-top:8px}.sumbox summary{font-weight:800;font-size:13px;cursor:pointer}
-.sumbox div{white-space:pre-wrap;font-size:13px;line-height:1.7;background:#fff;border-radius:12px;padding:8px 12px;margin-top:6px}
+.sumbox{margin-top:8px}.sumh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:13px;cursor:pointer}
+.sumt{margin-left:auto;color:var(--cobalt);font-size:12.5px}
+.sumx{white-space:pre-wrap;font-size:13px;line-height:1.7;background:#fff;border-radius:12px;padding:8px 12px;margin-top:6px;max-height:calc(13px*1.7*3 + 16px);overflow:hidden;cursor:pointer;position:relative}
+.sumx::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+.sumbox.open .sumx{max-height:none;cursor:auto}.sumbox.open .sumx::after{display:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .chip{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:#EEF1F6;color:var(--sub)}
 .chip.hot{background:#FFE3DC;color:#C93B22}.chip.grn{background:#E3F5EA;color:#1C7A55}.chip.up{background:#E3F5EA;color:#14875F}.chip.dn{background:#FFE3DC;color:#D8402A}
@@ -1193,7 +1196,11 @@ function tanshinBlock(code){
     <div class="s" style="margin-bottom:4px">最新の開示</div>
     ${rows||`<div class="t" style="color:var(--sub)">まだ拾えてへん（決算や修正が出たら自動で入る）</div>`}
     <div class="tb"><a class="calbtn" href="${list}" target="_blank" rel="noopener">開示一覧（過去分）</a><button class="calbtn" onclick="sumSheet('${code}')">${sm?"まとめを直す":"まとめを貼る"}</button></div>
-    ${sm?`<details class="sumbox" ${old?"":"open"}><summary>🧾 Claudeのまとめ（${esc((sm.date||"").slice(5).replace("-","/"))}）${old?'<span class="ac toku" style="background:#FFE9D6;color:#B86E00">新しい短信あり</span>':""}</summary><div>${esc(sm.text)}</div></details>`:""}
+    ${sm?(()=>{const op=S.sumOpen&&S.sumOpen[code];
+      const tg=`S.sumOpen=S.sumOpen||{};S.sumOpen['${code}']=${op?0:1};save();render()`;
+      return `<div class="sumbox ${op?"open":""}"><div class="sumh" onclick="${tg}">🧾 Claudeのまとめ（${esc((sm.date||"").slice(5).replace("-","/"))}）${old?'<span class="ac toku" style="background:#FFE9D6;color:#B86E00">新しい短信あり</span>':""}<span class="sumt">${op?"閉じる ▲":"全部読む ▼"}</span></div>
+        <div class="sumx" onclick="${op?"":tg}">${esc(sm.text)}</div>
+        ${op?`<button class="more" style="margin-top:6px" onclick="${tg}">まとめを閉じる ▲</button>`:""}</div>`;})():""}
   </div>`;
 }
 function sumSheet(code){
