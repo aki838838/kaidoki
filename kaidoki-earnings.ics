@@ -8,77 +8,77 @@ X-WR-TIMEZONE:Asia/Tokyo
 REFRESH-INTERVAL;VALUE=DURATION:PT6H
 BEGIN:VEVENT
 UID:kaidoki-2337-2027-01-14@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:📅 【持ち株】いちご（2337）決算
-DESCRIPTION:株価：443円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
+DESCRIPTION:株価：442円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
 URL:https://aki838838.github.io/kaidoki/kaidoki.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:kaidoki-2914-2027-02-10@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270210
 DTEND;VALUE=DATE:20270211
 SUMMARY:📅 【持ち株】日本たばこ産業（2914）決算
-DESCRIPTION:買いライン：1回目 5\,610円／2回目 5\,270円／3回目 5\,040円\n株価：6\,193円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
+DESCRIPTION:買いライン：1回目 5\,610円／2回目 5\,270円／3回目 5\,040円\n株価：6\,181円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
 URL:https://aki838838.github.io/kaidoki/kaidoki.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:kaidoki-4063-2027-01-26@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270126
 DTEND;VALUE=DATE:20270127
 SUMMARY:📅 【持ち株】信越化学工業（4063）決算
-DESCRIPTION:株価：5\,705円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
+DESCRIPTION:株価：5\,703円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
 URL:https://aki838838.github.io/kaidoki/kaidoki.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:kaidoki-5020-2027-02-10@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270210
 DTEND;VALUE=DATE:20270211
 SUMMARY:📅 【持ち株】ＥＮＥＯＳホールディングス（5020）決算
-DESCRIPTION:株価：1\,254円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
+DESCRIPTION:株価：1\,250円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
 URL:https://aki838838.github.io/kaidoki/kaidoki.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:kaidoki-5401-2027-02-04@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270204
 DTEND;VALUE=DATE:20270205
 SUMMARY:📅 【持ち株】日本製鉄（5401）決算
-DESCRIPTION:買いライン：1回目 664円／2回目 630円／3回目 596円\n株価：697円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
+DESCRIPTION:買いライン：1回目 664円／2回目 630円／3回目 596円\n株価：696円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
 URL:https://aki838838.github.io/kaidoki/kaidoki.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:kaidoki-5711-2027-02-10@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270210
 DTEND;VALUE=DATE:20270211
 SUMMARY:📅 【持ち株】三菱マテリアル（5711）決算
-DESCRIPTION:株価：3\,875円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
+DESCRIPTION:株価：3\,869円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
 URL:https://aki838838.github.io/kaidoki/kaidoki.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:kaidoki-8058-2027-02-04@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270204
 DTEND;VALUE=DATE:20270205
 SUMMARY:📅 【持ち株】三菱商事（8058）決算
-DESCRIPTION:株価：5\,336円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
+DESCRIPTION:株価：5\,317円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
 URL:https://aki838838.github.io/kaidoki/kaidoki.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:kaidoki-8425-2027-02-04@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270204
 DTEND;VALUE=DATE:20270205
 SUMMARY:📅 【持ち株】みずほリース（8425）決算
@@ -88,27 +88,27 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:kaidoki-8591-2027-02-08@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270208
 DTEND;VALUE=DATE:20270209
 SUMMARY:📅 【持ち株】オリックス（8591）決算
-DESCRIPTION:株価：5\,437円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
+DESCRIPTION:株価：5\,420円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
 URL:https://aki838838.github.io/kaidoki/kaidoki.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:kaidoki-9142-2027-02-09@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270209
 DTEND;VALUE=DATE:20270210
 SUMMARY:📅 【持ち株】九州旅客鉄道（9142）決算
-DESCRIPTION:株価：3\,704円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
+DESCRIPTION:株価：3\,700円（12/07時点）\nかいどきメモで開く：https://aki838838.github.io/kaidoki/kaidoki.html\n日付はYahooの予定で、変わることがあるで。
 URL:https://aki838838.github.io/kaidoki/kaidoki.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:kaidoki-9432-2027-02-04@kaidoki
-DTSTAMP:20261207T053559Z
+DTSTAMP:20261207T055102Z
 DTSTART;VALUE=DATE:20270204
 DTEND;VALUE=DATE:20270205
 SUMMARY:📅 【持ち株】ＮＴＴ（9432）決算
