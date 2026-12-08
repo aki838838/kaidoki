@@ -649,19 +649,41 @@ def use_co_eps(d):
         d.pop("epsLoss", None)
         d["eps"], d["epsType"] = v, "会社予想"
 
+ZEN = str.maketrans("０１２３４５６７８９．，－△▲　", "0123456789.,--- ")
+NUM2 = r"-?\d[\d,]*\.\d{2}(?!\d)"
+
 def eps_from_tanshin_text(text):
     """短信1枚目の「業績予想」の表から、通期の1株当たり利益（円銭＝小数2桁）を読む"""
-    t = text.replace("，", ",").replace("△", "-").replace("▲", "-").replace("\u3000", " ")
+    t = text.translate(ZEN)
+    # ① 「通期」の行の一番右の小数2桁
     for m in re.finditer(r"業績予想", t):
         seg = t[m.start(): m.start() + 1500]
         mm = re.search(r"通期\s*-?\d", seg)
         if not mm:
             continue
         line = seg[mm.start(): mm.start() + 260].split("\n（")[0].split("\n(")[0]
-        nums = re.findall(r"-?\d[\d,]*\.\d{2}(?!\d)", line)
+        nums = re.findall(NUM2, line)
+        if nums:
+            return float(nums[-1].replace(",", ""))
+    # ② 表が縦に崩れて読める時：「業績予想」から「（注）」までの最後の小数2桁
+    for m in re.finditer(r"業績予想", t):
+        seg = t[m.start(): m.start() + 1500]
+        if "1株当たり" not in seg and "１株当たり" not in seg:
+            continue
+        seg = re.split(r"（注|\(注|※", seg[20:])[0]
+        nums = re.findall(NUM2, seg)
         if nums:
             return float(nums[-1].replace(",", ""))
     return None
+
+def tanshin_snip(text):
+    """読めへんかった時、原因を調べるために「業績予想」あたりを少しだけ残す"""
+    t = text.translate(ZEN)
+    for m in re.finditer(r"業績予想", t):
+        seg = t[m.start(): m.start() + 600]
+        if "通期" in seg or "1株" in seg:
+            return seg[:400]
+    return t[:200]
 
 def read_co_eps(stocks, errors):
     """新しい短信が出た銘柄だけ、PDFを1回読んで会社予想EPSを覚える"""
@@ -672,9 +694,10 @@ def read_co_eps(stocks, errors):
     import io
     for code, d in stocks.items():
         t = (d.get("disc") or {}).get("tanshin") or d.get("tanshin")
-        if not t or d.get("epsCoUrl") == t.get("url"):
+        key = "v2|" + t["url"] if t else ""   # 読み方を直したら v を上げて、もう一回読ませる
+        if not t or d.get("epsCoUrl") == key:
             continue
-        d["epsCoUrl"] = t["url"]          # 失敗しても同じPDFは何回も読まない
+        d["epsCoUrl"] = key               # 失敗しても同じPDFは何回も読まない
         try:
             r = requests.get(t["url"], timeout=30, headers={"User-Agent": "Mozilla/5.0 kaidoki"})
             if r.status_code != 200:
@@ -683,9 +706,11 @@ def read_co_eps(stocks, errors):
             text = "\n".join((pg.extract_text() or "") for pg in pdf.pages[:2])
             v = eps_from_tanshin_text(text)
             ref = d.get("eps")
-            if v is None or (ref and v > 0 and not (0.2 <= v / ref <= 5)):
+            if v is None or (ref and v > 0 and not (0.25 <= v / ref <= 4)):
                 errors.append(f"{code}: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）")
+                d["epsCoMiss"] = {"v": v, "snip": tanshin_snip(text)}
                 continue
+            d.pop("epsCoMiss", None)
             d["epsCo"] = {"v": v, "date": t.get("date", "")}
             use_co_eps(d)
         except Exception as e:
