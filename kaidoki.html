@@ -334,6 +334,7 @@ ul.skew{background:#FFF6E6;border-radius:12px;padding:4px 10px}
 .board{background:var(--paper);border:2px solid var(--ink);border-radius:20px;box-shadow:0 3px 0 var(--ink);padding:10px 14px;margin:0 0 16px}
 .board .bh{font-weight:800;font-size:13px;margin:4px 0}.board .bl{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed var(--hair);flex-wrap:wrap}
 .board .bn{font-weight:800;font-size:14px}.board .rb{font-size:12px;padding:3px 10px}
+.meta .src{font-size:10.5px;margin-left:3px;padding:1px 6px;border-radius:999px;background:#EEF1F6;color:var(--sub);vertical-align:1px}
 </style>
 </head>
 <body>
@@ -622,8 +623,7 @@ function earnBlock(st){
   const e=earnInfo(st); if(!e) return "";
   const cls=e.d<=7?"now":e.d<=14?"soon":"";
   const msg=e.d<0?"発表された直後。中身を確認してな":e.d<=7?"決算を見てからでもええかも":e.d<=14?"決算が近い。大きく動くかも":"";
-  return `<div class="earn ${cls}"><span class="ic">📅</span><div><div class="s">次の決算${e.est?"（前回の短信から見た目安）":""}</div><div class="d">${esc(e.date.slice(5).replace("-","/"))}</div></div>
-    <div class="r">${e.d>0?`あと <span style="font-family:var(--num);font-size:20px">${e.d}</span> 日`:e.d===0?"今日":"直後"}${msg?`<div style="font-weight:700;color:var(--sub);margin-top:2px">${msg}</div>`:""}</div></div>
+  return `${msg||e.est?`<div class="hint" style="margin-top:10px">📅 ${msg}${e.est?`${msg?"<br>":""}決算日は前回の短信から見た目安。正式な日付が出たら入れ替わる`:""}</div>`:""}
     <button class="calbtn ${st.cal?"on":""}" onclick="toggleCal('${st.id}')">${st.cal?"✓ Googleカレンダーに入れてる（タップで外す）":"＋ Googleカレンダーに入れる"}</button>`;
 }
 const holdOnly=()=>[...new Set(S.hold.map(h=>h.code))].filter(c=>!watchOf(c));
@@ -701,7 +701,7 @@ function bigCard(st,s){
     ${discRibbon(st.code)}
     <div class="top">
       <div>${favBtn(st.code)}<span class="nm">${esc(st.name)}</span><span class="cd">${esc(st.code)}</span>
-        <div class="meta">${invOf(st.code).length?`<div style="margin:2px 0 3px">${invBadges(st.code).replace(/margin-left:6px/g,"")}</div>`:""}${esc(st.sector||"業種は取得中")}　${st.epsLoss&&!st.eps?`PER —（${st.epsLossType==='予想'?'赤字予想':'前期赤字'}）`:`PER ${per}倍`}${pbrNote(st)}　利回り ${yld}%${pbrNote(st,1)}</div></div>
+        <div class="meta">${invOf(st.code).length?`<div style="margin:2px 0 3px">${invBadges(st.code).replace(/margin-left:6px/g,"")}</div>`:""}${esc(st.sector||"業種は取得中")}　${st.epsLoss&&!st.eps?`PER —（${st.epsLossType==='予想'?'赤字予想':'前期赤字'}）`:`PER ${per}倍${st.epsSrc==='会社予想'?'<small class="src">会社予想</small>':st.epsSrc==='手入力'?'<small class="src">手入力</small>':''}`}${pbrNote(st)}　利回り ${yld}%${pbrNote(st,1)}</div></div>
       <div><a class="px" href="${yahoo(st.code)}" target="_blank" rel="noopener">${yen(st.price)}<span>円</span></a>
         <div class="pd">${st.pdate?(st.pdate===today()&&st.asof?esc(st.asof)+"時点":esc(st.pdate.slice(5).replace("-","/"))+" "+ago(st.pdate)):""}</div></div>
     </div>
@@ -1373,7 +1373,7 @@ async function loadAuto(){
       if(a.name&&(!st.name||st.name===code)) st.name=a.name;
       if(a.sector&&(st.isNew||!st.sector||st.sector==="その他")) st.sector=a.sector;
       if(a.price&&(!st.price||!st.pdate||a.date>=st.pdate)){st.price=a.price;st.pdate=a.date;st.asof=a.asof||"";}
-      st.bps=a.bps||st.bps||"";
+      st.bps=a.bps||st.bps||""; st.epsSrc=st.epsMan?"手入力":(a.epsType||"");
       st.epsLoss=!!a.epsLoss&&!st.epsMan; st.epsLossType=a.epsType||"";
       if(!st.epsMan){ if(a.eps) st.eps=a.eps;            // 自動のEPSは毎回最新に（手入力した時だけ守る）
         if(a.epsBad||a.epsLoss) st.eps=""; }

@@ -384,6 +384,7 @@ def update(codes, old, master, quotes, errors, send=notify):
         if master.get(code, {}).get("name"):
             d.update(master[code])
         d.update(quotes.get(code, {}))
+        use_co_eps(d)
         d["lines"] = lines
         d["cal"] = code in CAL
         d["hold"] = code in HOLD
@@ -634,6 +635,62 @@ def write_ics(stocks, path="kaidoki-earnings.ics"):
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write("\r\n".join(L) + "\r\n")
 
+# ===== 会社予想EPS：Yahooの予想EPSは会社の予想とズレることがあるので、決算短信から直接読む =====
+def use_co_eps(d):
+    co = d.get("epsCo")
+    if not co or co.get("v") is None:
+        return
+    v = co["v"]
+    d.pop("epsBad", None)
+    if v <= 0:
+        d.pop("eps", None)
+        d["epsLoss"], d["epsType"] = True, "予想"
+    else:
+        d.pop("epsLoss", None)
+        d["eps"], d["epsType"] = v, "会社予想"
+
+def eps_from_tanshin_text(text):
+    """短信1枚目の「業績予想」の表から、通期の1株当たり利益（円銭＝小数2桁）を読む"""
+    t = text.replace("，", ",").replace("△", "-").replace("▲", "-").replace("\u3000", " ")
+    for m in re.finditer(r"業績予想", t):
+        seg = t[m.start(): m.start() + 1500]
+        mm = re.search(r"通期\s*-?\d", seg)
+        if not mm:
+            continue
+        line = seg[mm.start(): mm.start() + 260].split("\n（")[0].split("\n(")[0]
+        nums = re.findall(r"-?\d[\d,]*\.\d{2}(?!\d)", line)
+        if nums:
+            return float(nums[-1].replace(",", ""))
+    return None
+
+def read_co_eps(stocks, errors):
+    """新しい短信が出た銘柄だけ、PDFを1回読んで会社予想EPSを覚える"""
+    try:
+        from pypdf import PdfReader
+    except Exception:
+        return
+    import io
+    for code, d in stocks.items():
+        t = (d.get("disc") or {}).get("tanshin") or d.get("tanshin")
+        if not t or d.get("epsCoUrl") == t.get("url"):
+            continue
+        d["epsCoUrl"] = t["url"]          # 失敗しても同じPDFは何回も読まない
+        try:
+            r = requests.get(t["url"], timeout=30, headers={"User-Agent": "Mozilla/5.0 kaidoki"})
+            if r.status_code != 200:
+                continue
+            pdf = PdfReader(io.BytesIO(r.content))
+            text = "\n".join((pg.extract_text() or "") for pg in pdf.pages[:2])
+            v = eps_from_tanshin_text(text)
+            ref = d.get("eps")
+            if v is None or (ref and v > 0 and not (0.2 <= v / ref <= 5)):
+                errors.append(f"{code}: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）")
+                continue
+            d["epsCo"] = {"v": v, "date": t.get("date", "")}
+            use_co_eps(d)
+        except Exception as e:
+            errors.append(f"{code}: 短信の読み取り {e}")
+
 def health_check(codes, quotes, master, errors):
     """取得先の仕様が変わった時は1銘柄ずつのエラーでは気づきにくいので、全体の様子をまとめて見る"""
     n = len(codes)
@@ -692,6 +749,10 @@ def main():
         tdnet_alerts(stocks, state, errors)
     except Exception as e:
         errors.append(f"適時開示: {e}")
+    try:
+        read_co_eps(stocks, errors)
+    except Exception as e:
+        errors.append(f"会社予想EPS: {e}")
     try:
         write_ics(stocks)
     except Exception as e:
