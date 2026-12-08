@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install yfinance pandas xlrd openpyxl requests
+      - run: pip install yfinance pandas xlrd openpyxl requests pypdf
       - run: python kaidoki_fetch.py
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
