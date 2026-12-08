@@ -674,6 +674,11 @@ def eps_from_tanshin_text(text):
         nums = re.findall(NUM2, seg)
         if nums:
             return float(nums[-1].replace(",", ""))
+    # ③ 表だけ離れた場所に出てくる時：本文のどこかにある「通期」の行
+    for mm in re.finditer(r"通期[^\n]{0,8}?\s+-?\d[^\n]*", t):
+        nums = re.findall(NUM2, mm.group(0))
+        if nums:
+            return float(nums[-1].replace(",", ""))
     return None
 
 def tanshin_snip(text):
@@ -694,7 +699,7 @@ def read_co_eps(stocks, errors):
     import io
     for code, d in stocks.items():
         t = (d.get("disc") or {}).get("tanshin") or d.get("tanshin")
-        key = "v2|" + t["url"] if t else ""   # 読み方を直したら v を上げて、もう一回読ませる
+        key = "v3|" + t["url"] if t else ""   # 読み方を直したら v を上げて、もう一回読ませる
         if not t or d.get("epsCoUrl") == key:
             continue
         d["epsCoUrl"] = key               # 失敗しても同じPDFは何回も読まない
@@ -703,8 +708,16 @@ def read_co_eps(stocks, errors):
             if r.status_code != 200:
                 continue
             pdf = PdfReader(io.BytesIO(r.content))
-            text = "\n".join((pg.extract_text() or "") for pg in pdf.pages[:2])
-            v = eps_from_tanshin_text(text)
+            pages = pdf.pages[:2]
+            v, text = None, ""
+            for mode in ("layout", "plain"):      # layout＝表の行を崩さずに文字にする読み方
+                try:
+                    text = "\n".join((pg.extract_text(extraction_mode=mode) or "") for pg in pages)
+                except TypeError:
+                    text = "\n".join((pg.extract_text() or "") for pg in pages)
+                v = eps_from_tanshin_text(text)
+                if v is not None:
+                    break
             ref = d.get("eps")
             if v is None or (ref and v > 0 and not (0.25 <= v / ref <= 4)):
                 errors.append(f"{code}: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）")
