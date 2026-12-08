@@ -720,7 +720,7 @@ def read_co_eps(stocks, errors):
                     break
             ref = d.get("eps")
             if v is None or (ref and v > 0 and not (0.25 <= v / ref <= 4)):
-                errors.append(f"{code}: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）")
+                # 1株当たりの予想を載せてへん会社（オリックスなど）もあるので、エラーにはせず記録だけ
                 d["epsCoMiss"] = {"v": v, "snip": tanshin_snip(text)}
                 continue
             d.pop("epsCoMiss", None)
