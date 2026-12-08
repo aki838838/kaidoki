@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08 19:29",
+ "updated": "2026-12-08 22:55",
  "stocks": {
   "1959": {
    "price": 7590.0,
@@ -882,8 +882,8 @@
    "date": "2026-12-08",
    "asof": "15:30",
    "epsFix": "予想EPS 557.98 が実績とかけ離れてたので使わへん",
-   "eps": 68.45,
-   "epsType": "実績",
+   "eps": 84.0,
+   "epsType": "会社予想",
    "div": 24.0,
    "lines": [
     664.0,
@@ -1189,6 +1189,11 @@
     "title": "2027年3月期第2四半期（中間期）決算短信〔ＩＦＲＳ〕（連結）",
     "url": "https://www.release.tdnet.info/inbs/140120261028558367.pdf",
     "dir": ""
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261028558367.pdf",
+   "epsCo": {
+    "v": 84.0,
+    "date": "2026-11-05"
    }
   },
   "2138": {
@@ -1495,7 +1500,8 @@
     "title": "2027年３月期 第２四半期（中間期）決算短信〔日本基準〕（連結）",
     "url": "https://www.release.tdnet.info/inbs/140120261111573408.pdf",
     "dir": ""
-   }
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261111573408.pdf"
   },
   "2337": {
    "name": "いちご",
@@ -2952,7 +2958,8 @@
     "title": "2027年3月期第2四半期（中間期）決算短信〔IFRS〕（連結）",
     "url": "https://www.release.tdnet.info/inbs/140120261110571829.pdf",
     "dir": ""
-   }
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261110571829.pdf"
   },
   "5602": {
    "name": "栗本鐵工所",
@@ -2960,8 +2967,8 @@
    "price": 1462.0,
    "date": "2026-12-08",
    "asof": "15:30",
-   "eps": 104.89,
-   "epsType": "実績",
+   "eps": 123.6,
+   "epsType": "会社予想",
    "div": 60.0,
    "kenri": "2027-03-29",
    "kenriEst": false,
@@ -3242,6 +3249,11 @@
     "title": "2027年３月期第２四半期（中間期）決算短信〔日本基準〕(連結)",
     "url": "https://www.release.tdnet.info/inbs/140120261104564444.pdf",
     "dir": ""
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261104564444.pdf",
+   "epsCo": {
+    "v": 123.6,
+    "date": "2026-11-06"
    }
   },
   "5711": {
@@ -3541,7 +3553,8 @@
     "title": "2027年3月期第２四半期（中間期）決算短信［日本基準］（連結）",
     "url": "https://www.release.tdnet.info/inbs/140120261026555752.pdf",
     "dir": ""
-   }
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261026555752.pdf"
   },
   "7505": {
    "name": "扶桑電通",
@@ -3834,7 +3847,8 @@
     "title": "2026年9月期決算短信〔日本基準〕(連結)",
     "url": "https://www.release.tdnet.info/inbs/140120261110572093.pdf",
     "dir": ""
-   }
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261110572093.pdf"
   },
   "7513": {
    "name": "コジマ",
@@ -4121,8 +4135,8 @@
    "price": 980.0,
    "date": "2026-12-08",
    "asof": "15:30",
-   "eps": 54.3,
-   "epsType": "実績",
+   "eps": 69.74,
+   "epsType": "会社予想",
    "div": 28.0,
    "kenri": "2027-03-29",
    "kenriEst": false,
@@ -4403,6 +4417,11 @@
     "title": "2027年３月期第２四半期（中間期）決算短信〔日本基準〕（連結）",
     "url": "https://www.release.tdnet.info/inbs/140120261112576679.pdf",
     "dir": ""
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261112576679.pdf",
+   "epsCo": {
+    "v": 69.74,
+    "date": "2026-11-13"
    }
   },
   "8058": {
@@ -4698,7 +4717,8 @@
     "title": "2027年3月期 第2四半期（中間期）決算短信〔ＩＦＲＳ〕(連結)",
     "url": "https://www.release.tdnet.info/inbs/140120261102563183.pdf",
     "dir": ""
-   }
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261102563183.pdf"
   },
   "8173": {
    "name": "Ｊｏｓｈｉｎ",
@@ -4706,8 +4726,8 @@
    "price": 4495.0,
    "date": "2026-12-08",
    "asof": "15:30",
-   "eps": 268.3,
-   "epsType": "予想",
+   "eps": 192.7,
+   "epsType": "会社予想",
    "div": 100.0,
    "kenri": "2027-03-29",
    "kenriEst": false,
@@ -4988,6 +5008,11 @@
     "title": "2027年３月期第２四半期（中間期）決算短信〔日本基準〕(連結)",
     "url": "https://www.release.tdnet.info/inbs/140120261105566632.pdf",
     "dir": ""
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261105566632.pdf",
+   "epsCo": {
+    "v": 192.7,
+    "date": "2026-11-06"
    }
   },
   "8425": {
@@ -5298,7 +5323,8 @@
     "title": "2027年３月期 第２四半期（中間期）決算短信〔日本基準〕（連結）",
     "url": "https://www.release.tdnet.info/inbs/140120261030561614.pdf",
     "dir": ""
-   }
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261030561614.pdf"
   },
   "8591": {
    "name": "オリックス",
@@ -5594,7 +5620,8 @@
     "title": "2027年３月期 第２四半期（中間期）決算短信〔米国基準〕（連結）",
     "url": "https://www.release.tdnet.info/inbs/140120261102563278.pdf",
     "dir": ""
-   }
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261102563278.pdf"
   },
   "9142": {
    "name": "九州旅客鉄道",
@@ -5899,7 +5926,8 @@
     "title": "2027年３月期　第２四半期（中間期）決算短信[日本基準]（連結）",
     "url": "https://www.release.tdnet.info/inbs/140120261030561630.pdf",
     "dir": ""
-   }
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261030561630.pdf"
   },
   "9304": {
    "name": "澁澤倉庫",
@@ -6193,7 +6221,8 @@
     "title": "2027年３月期　第２四半期（中間期）決算短信〔日本基準〕（連結）",
     "url": "https://www.release.tdnet.info/inbs/140120261106567544.pdf",
     "dir": ""
-   }
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261106567544.pdf"
   },
   "9432": {
    "name": "ＮＴＴ",
@@ -6484,7 +6513,8 @@
     "title": "2026年度 第2四半期（中間期）決算短信〔IFRS〕（連結）",
     "url": "https://www.release.tdnet.info/inbs/140120261104563442.pdf",
     "dir": ""
-   }
+   },
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261104563442.pdf"
   },
   "6083": {
    "name": "ＥＲＩホールディングス",
@@ -7646,7 +7676,8 @@
    "lineEps": 135.77,
    "lineEpsType": "予想",
    "hit": 0,
-   "reviewSent": false
+   "reviewSent": false,
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261109569074.pdf"
   },
   "1911": {
    "name": "住友林業",
@@ -7655,8 +7686,8 @@
    "date": "2026-12-08",
    "asof": "15:30",
    "epsFix": "予想EPS 626.28 が実績とかけ離れてたので使わへん",
-   "eps": 126.07,
-   "epsType": "実績",
+   "eps": 97.85,
+   "epsType": "会社予想",
    "bps": 1704.72,
    "earn": "2027-02-12",
    "div": 50.0,
@@ -7942,7 +7973,12 @@
    "lineEps": 128.25,
    "lineEpsType": "実績",
    "hit": 2,
-   "reviewSent": false
+   "reviewSent": false,
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261104564317.pdf",
+   "epsCo": {
+    "v": 97.85,
+    "date": "2026-11-05"
+   }
   },
   "2768": {
    "name": "双日",
@@ -8533,7 +8569,8 @@
    "lineEps": 92.67,
    "lineEpsType": "予想",
    "hit": 0,
-   "reviewSent": false
+   "reviewSent": false,
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261102562991.pdf"
   },
   "1605": {
    "name": "ＩＮＰＥＸ",
@@ -8841,7 +8878,8 @@
    "lineEps": 268.4,
    "lineEpsType": "予想",
    "hit": 2,
-   "reviewSent": false
+   "reviewSent": false,
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261111573863.pdf"
   },
   "8136": {
    "name": "サンリオ",
@@ -8850,8 +8888,8 @@
    "date": "2026-12-08",
    "asof": "15:30",
    "epsFix": "予想EPS 131.17 が実績とかけ離れてたので使わへん",
-   "eps": 45.84,
-   "epsType": "実績",
+   "eps": 52.62,
+   "epsType": "会社予想",
    "bps": 147.22,
    "earn": "2027-02-12",
    "div": 16.0,
@@ -9150,7 +9188,12 @@
    "lineEps": 45.84,
    "lineEpsType": "実績",
    "hit": 2,
-   "reviewSent": false
+   "reviewSent": false,
+   "epsCoUrl": "https://www.release.tdnet.info/inbs/140120261106567050.pdf",
+   "epsCo": {
+    "v": 52.62,
+    "date": "2026-11-06"
+   }
   }
  },
  "state": {
@@ -9196,5 +9239,19 @@
   ],
   "errRuns": 0
  },
- "errors": []
+ "errors": [
+  "2138: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）",
+  "5020: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）",
+  "5711: 短信の読み取り cryptography>=3.1 is required for AES algorithm",
+  "7505: 短信の読み取り cryptography>=3.1 is required for AES algorithm",
+  "8058: 短信の読み取り cryptography>=3.1 is required for AES algorithm",
+  "8425: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）",
+  "8591: 短信の読み取り cryptography>=3.1 is required for AES algorithm",
+  "9142: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）",
+  "9304: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）",
+  "9432: 短信の読み取り cryptography>=3.1 is required for AES algorithm",
+  "8919: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）",
+  "7011: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）",
+  "1605: 短信から会社予想EPSが読めへんかった（Yahooの数字のまま）"
+ ]
 }
