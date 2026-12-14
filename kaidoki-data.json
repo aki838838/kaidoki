@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14 11:51",
+ "updated": "2026-12-14 12:05",
  "stocks": {
   "1959": {
    "price": 7633.0,
@@ -298,7 +298,7 @@
    "price": 6309.0,
    "date": "2026-12-14",
    "asof": "11:30",
-   "eps": 399.46,
+   "eps": 401.39,
    "epsType": "実績",
    "div": 140.0,
    "lines": [
@@ -4403,7 +4403,7 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 794.91,
+   "bps": 794.88,
    "disc": {
     "tanshin": {
      "at": "2026-11-13 16:00",
@@ -5002,7 +5002,7 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 4192.36,
+   "bps": 4197.66,
    "disc": {
     "tanshin": {
      "at": "2026-11-06 12:00",
@@ -6839,7 +6839,7 @@
    "price": 2284.0,
    "date": "2026-12-14",
    "asof": "11:22",
-   "eps": 218.55,
+   "eps": 213.61,
    "epsType": "実績",
    "div": 55.0,
    "kenri": "2027-03-29",
@@ -7131,8 +7131,8 @@
    "price": 1690.0,
    "date": "2026-12-14",
    "asof": "11:30",
-   "eps": 129.42,
-   "epsType": "実績",
+   "eps": 133.88,
+   "epsType": "会社予想",
    "div": 58.0,
    "kenri": "2027-01-27",
    "kenriEst": false,
@@ -7415,7 +7415,28 @@
    "hit": 1,
    "reviewSent": false,
    "epsFix": "予想EPS 28.7 が実績とかけ離れてたので使わへん",
-   "bps": 572.48
+   "bps": 572.48,
+   "disc": {
+    "tanshin": {
+     "at": "2026-12-14 12:00",
+     "date": "2026-12-14",
+     "title": "2027年１月期第３四半期決算短信〔日本基準〕(連結)",
+     "url": "https://www.release.tdnet.info/inbs/140120261211595070.pdf",
+     "dir": ""
+    }
+   },
+   "tanshin": {
+    "at": "2026-12-14 12:00",
+    "date": "2026-12-14",
+    "title": "2027年１月期第３四半期決算短信〔日本基準〕(連結)",
+    "url": "https://www.release.tdnet.info/inbs/140120261211595070.pdf",
+    "dir": ""
+   },
+   "epsCoUrl": "v3|https://www.release.tdnet.info/inbs/140120261211595070.pdf",
+   "epsCo": {
+    "v": 133.88,
+    "date": "2026-12-14"
+   }
   },
   "8919": {
    "name": "カチタス",
@@ -9859,7 +9880,9 @@
   "summary": "2026-12-11",
   "tdnet": {
    "2026-12-13": [],
-   "2026-12-14": []
+   "2026-12-14": [
+    "https://www.release.tdnet.info/inbs/140120261211595070.pdf"
+   ]
   },
   "tdnetPrev": "2026-12-14",
   "tdnetBack": true,
