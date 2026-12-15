@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15 15:51",
+ "updated": "2026-12-15 16:05",
  "stocks": {
   "1959": {
    "price": 7537.0,
@@ -9870,7 +9870,9 @@
    "2026-12-14": [
     "https://www.release.tdnet.info/inbs/140120261211595070.pdf"
    ],
-   "2026-12-15": []
+   "2026-12-15": [
+    "https://www.release.tdnet.info/inbs/140120261215596583.pdf"
+   ]
   },
   "tdnetPrev": "2026-12-15",
   "tdnetBack": true,
