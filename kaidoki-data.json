@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18 12:21",
+ "updated": "2026-12-18 12:35",
  "stocks": {
   "1959": {
    "price": 7583.0,
@@ -4395,7 +4395,7 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 794.88,
+   "bps": 794.91,
    "disc": {
     "tanshin": {
      "at": "2026-11-13 16:00",
@@ -4994,7 +4994,7 @@
    "cal": true,
    "hold": true,
    "watch": false,
-   "bps": 4197.66,
+   "bps": 4192.36,
    "disc": {
     "tanshin": {
      "at": "2026-11-06 12:00",
@@ -6832,9 +6832,9 @@
    "price": 2216.0,
    "date": "2026-12-18",
    "asof": "11:30",
-   "eps": 213.8,
+   "eps": 213.61,
    "epsType": "実績",
-   "div": 55.0,
+   "div": 145.0,
    "kenri": "2027-03-29",
    "kenriEst": false,
    "fyEnd": 3,
