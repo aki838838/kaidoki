@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 23:21",
+ "updated": "2026-12-28 08:06",
  "stocks": {
   "1959": {
    "price": 7972.0,
@@ -9934,13 +9934,10 @@
  "state": {
   "summary": "2026-12-25",
   "tdnet": {
-   "2026-12-24": [],
-   "2026-12-25": [
-    "https://www.release.tdnet.info/inbs/140120261218599679.pdf",
-    "https://www.release.tdnet.info/inbs/140120261218599678.pdf"
-   ]
+   "2026-12-27": [],
+   "2026-12-28": []
   },
-  "tdnetPrev": "2026-12-25",
+  "tdnetPrev": "2026-12-28",
   "tdnetBack": true,
   "tdnetBackCodes": [
    "1605",
