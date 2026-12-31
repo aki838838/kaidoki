@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31 16:51",
+ "updated": "2026-12-31 22:31",
  "stocks": {
   "1959": {
    "price": 8133.0,
@@ -6850,7 +6850,7 @@
    "lineEpsType": "実績",
    "hit": 0,
    "reviewSent": false,
-   "bps": 378.25,
+   "bps": 408.86,
    "disc": {
     "tanshin": {
      "at": "2026-12-25 15:30",
